@@ -64,7 +64,7 @@ The solution of this system is reduced to solving a quadratic equation. We will 
 
 $$\begin{align}
 a &= {( d_2 - d_1 ) v_x \pm v_y \sqrt{v_x^2 + v_y^2-(d_2-d_1)^2} \over {v_x^2 + v_y^2} } \\
-b &= {( d_2 - d_1 ) v_y \pm v_x \sqrt{v_x^2 + v_y^2-(d_2-d_1)^2} \over {v_x^2 + v_y^2} } \\
+b &= {( d_2 - d_1 ) v_y \mp v_x \sqrt{v_x^2 + v_y^2-(d_2-d_1)^2} \over {v_x^2 + v_y^2} } \\
 c &= d_1
 \end{align}$$
 
