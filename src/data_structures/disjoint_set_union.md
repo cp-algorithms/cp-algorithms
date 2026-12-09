@@ -596,5 +596,4 @@ Finally in 1989 Fredman and Sachs proved that in the adopted model of computatio
 * [HackerEarth - Fight in Ninja World](https://www.hackerearth.com/practice/algorithms/graphs/breadth-first-search/practice-problems/algorithm/containers-of-choclates-1/)
 * [Library Checker - Unionfind](https://judge.yosupo.jp/problem/unionfind)
 * [CSES - Road Construction](https://cses.fi/problemset/task/1676)
-* [AtCoder ABC 120 D - Decayed Bridges](https://atcoder.jp/contests/abc120/tasks/abc120_d)
 

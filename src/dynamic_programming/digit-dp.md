@@ -31,6 +31,8 @@ Most Digit DP problems use a recursive memoized function with these core paramet
   - This is essential whenever **leading zeros** behave differently from actual zero digits (for example, when forbidding adjacent equal digits like `00` in `"005"`, or when counting distinct digits).
 - **Problem-specific state**: any extra information needed to check validity or compute the answer (e.g., current digit sum modulo $D$, previous digit, count of non-zero digits, or a bitmask of used digits).
 
+The recursion counts each number once. After choosing `pos` digits, the prefix is at most the corresponding prefix of $X$, and `tight` records whether the two prefixes are still equal. If `tight` is $1$, the next digit ranges only up to the corresponding digit of $X$; otherwise, all digits from $0$ to $9$ are allowed. Every completion has exactly one next digit, so these branches partition the possible completions. Updating `tight` preserves the prefix condition. By induction on the remaining positions, the recursion counts every valid completion exactly once. At `pos == n`, no digits remain, and the base case counts that number if its final state satisfies the property. Leading zeros give each integer in $[0, X]$ a unique $n$-digit representation.
+
 ### Complexity
 
 If the problem-specific state has $S$ possible values, there are $O(n \cdot S)$ distinct states (ignoring the constant factor of $2$ for `tight` and `started`), and each state transitions over at most $10$ digits. Thus, the time complexity is $O(10 \cdot n \cdot S) = O(n \cdot S)$.

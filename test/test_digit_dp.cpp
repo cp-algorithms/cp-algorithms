@@ -46,9 +46,12 @@ int main() {
         }
     }
 
-    // Large number check: 10^50 (digit sum 1, only divisible by D=1)
+    // Every number in [0, 10^50] has a digit sum divisible by 1.
     string big = "1" + string(50, '0');
-    assert(count_digit_sum_div(big, 7) >= 1);
+    long long expected = 1;
+    for (int i = 0; i < 50; i++)
+        expected = expected * 10 % DIGIT_DP_MOD;
+    assert(count_digit_sum_div(big, 1) == (expected + 1) % DIGIT_DP_MOD);
 
     for (long long n : {0LL, 1LL, 9LL, 10LL, 11LL, 12LL, 99LL, 100LL, 101LL, 110LL, 222LL, 1050LL}) {
         assert(count_no_adjacent_equal(n) == brute_no_adj(n));

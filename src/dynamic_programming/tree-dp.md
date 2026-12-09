@@ -9,11 +9,11 @@ Prerequisite knowledge: [Introduction to Dynamic Programming](intro-to-dp.md), [
 
 A **tree** is a connected undirected graph with $n$ vertices and $n - 1$ edges, meaning it contains no cycles. When we choose any vertex as the **root**, every non-root vertex has a unique parent and zero or more children, turning the tree into a directed acyclic hierarchy.
 
-This hierarchical structure makes trees natural for dynamic programming: the solution for the subtree rooted at vertex $u$ depends only on the solutions for the subtrees of $u$'s children. We can compute all DP states in a single post-order [DFS](../graph/depth-first-search.md), typically in $O(n)$ time.
+This hierarchical structure makes trees natural for dynamic programming: the solution for the subtree rooted at vertex $u$ depends only on the solutions for the subtrees of $u$'s children. For constant-time transitions, an iterative traversal that processes children before parents computes all states in $O(n)$ time.
 
 ## Subtree DP
 
-In the most common pattern, we fix an arbitrary root (e.g. vertex $0$) and define $\text{dp}[u][\dots]$ as the optimal value (or count) for the subtree rooted at $u$. During DFS, after processing every child $v$ of $u$, we combine $\text{dp}[v]$ into $\text{dp}[u]$.
+In the most common pattern, we fix an arbitrary root (e.g. vertex $0$) and define $\text{dp}[u][\dots]$ as the optimal value (or count) for the subtree rooted at $u$. We build a parent array and a root-first traversal order iteratively, then process the order in reverse so each child's state is ready before its parent.
 
 ### Example: Maximum Independent Set on a Tree
 
@@ -38,20 +38,32 @@ $$\text{dp}[u][1] = 1 + \sum_{v \in \text{children}(u)} \text{dp}[v][0].$$
 ```{.cpp file=tree_dp_independent_set}
 int max_independent_set(int n, const vector<vector<int>>& adj) {
     vector<array<int, 2>> dp(n, {0, 0});
+    vector<int> parent(n, -1), order;
+    order.reserve(n);
+    order.push_back(0);
 
-    auto dfs = [&](auto& self, int u, int p) -> void {
+    for (size_t i = 0; i < order.size(); i++) {
+        int u = order[i];
+        for (int v : adj[u]) {
+            if (v == parent[u])
+                continue;
+            parent[v] = u;
+            order.push_back(v);
+        }
+    }
+
+    for (int i = n - 1; i >= 0; i--) {
+        int u = order[i];
         dp[u][0] = 0;
         dp[u][1] = 1;
         for (int v : adj[u]) {
-            if (v == p)
+            if (parent[v] != u)
                 continue;
-            self(self, v, u);
             dp[u][0] += max(dp[v][0], dp[v][1]);
             dp[u][1] += dp[v][0];
         }
-    };
+    }
 
-    dfs(dfs, 0, -1);
     return max(dp[0][0], dp[0][1]);
 }
 ```
@@ -62,22 +74,22 @@ int max_independent_set(int n, const vector<vector<int>>& adj) {
 
 In some problems, the state at vertex $u$ depends on a parameter bounded by the subtree size (for example, choosing $k$ vertices in the subtree, or tracking distances up to $k$ from $u$). Merging two child DP arrays of sizes $s_u$ and $s_v$ takes $O(s_u \cdot s_v)$ time.
 
-Even though a naive bound looks like $O(n^3)$, bounding the loop indices to the current subtree sizes makes the total work across the entire tree $O(n^2)$: each pair of vertices $(x, y)$ contributes $O(1)$ work at most once, at their [lowest common ancestor](../graph/lca.md). When merging maps or sets instead of fixed-size arrays, merging the smaller container into the larger one (*small-to-large*) yields $O(n \log n)$ or $O(n \log^2 n)$ complexity (see [Disjoint Set Union — Small-to-Large](../data_structures/disjoint_set_union.md#union-by-size-rank)).
+Even though a naive bound looks like $O(n^3)$, bounding the loop indices to the current subtree sizes makes the total work across the entire tree $O(n^2)$: each pair of vertices $(x, y)$ contributes $O(1)$ work at most once, at their [lowest common ancestor](../graph/lca.md). When merging maps or sets instead of fixed-size arrays, merging the smaller container into the larger one (*small-to-large*) yields $O(n \log n)$ or $O(n \log^2 n)$ complexity. A related idea appears in [union by size for disjoint set union](../data_structures/disjoint_set_union.md#union-by-size-rank).
 
 ## Rerooting Technique (All-Roots Tree DP)
 
-Sometimes we need to compute an answer assuming **every** vertex $u \in \{0, \dots, n-1\}$ is the root of the tree. Running a separate $O(n)$ DFS from each vertex would take $O(n^2)$ time. The **rerooting technique** computes the answer for all $n$ roots in $O(n)$ total time using two DFS passes:
+Sometimes we need to compute an answer assuming **every** vertex $u \in \{0, \dots, n-1\}$ is the root of the tree. Running a separate $O(n)$ DFS from each vertex would take $O(n^2)$ time. When each edge's transition and state combination take $O(1)$ time, rerooting computes all answers in $O(n)$ time: an iterative root-first traversal records parents and order, then a bottom-up pass computes subtree states and a top-down pass propagates the answers.
 
-1. **First DFS (bottom-up):** Root the tree at $0$ and compute the subtree DP values `down[u]` for every vertex $u$.
-2. **Second DFS (top-down):** Maintain the answer when the tree is rooted at $u$, and transition from parent $u$ to child $v$ by removing $v$'s subtree contribution from $u$ and adding $u$'s remaining contribution (everything outside $v$'s subtree) into $v$.
+1. **Bottom-up pass:** Root the tree at $0$ and compute the subtree DP values `down[u]` for every vertex $u$.
+2. **Top-down pass:** Maintain the answer when the tree is rooted at $u$, and transition from parent $u$ to child $v$ by removing $v$'s subtree contribution from $u$ and adding $u$'s remaining contribution (everything outside $v$'s subtree) into $v$.
 
 ### Example: Sum of Distances from Every Vertex
 
 **Problem:** Given a tree of $n$ vertices, for every vertex $u$, compute $\sum_{x=0}^{n-1} \operatorname{dist}(u, x)$.
 
-In the first DFS rooted at $0$, compute for each $u$:
+In the bottom-up pass rooted at $0$, compute for each $u$:
 - $\text{sz}[u]$: number of vertices in the subtree of $u$.
-- $\text{ans}[0]$ (initially stored in `down[u]`): sum of distances from $u$ to all vertices in its subtree:
+- $\text{down}[u]$: sum of distances from $u$ to all vertices in its subtree:
 
 $$\text{down}[u] = \sum_{v \in \text{children}(u)} (\text{down}[v] + \text{sz}[v]).$$
 
@@ -91,31 +103,43 @@ $$\text{ans}[v] = \text{ans}[u] - \text{sz}[v] + (n - \text{sz}[v]) = \text{ans}
 
 ```{.cpp file=tree_dp_reroot}
 vector<long long> sum_of_distances(int n, const vector<vector<int>>& adj) {
-    vector<int> sz(n, 0);
+    vector<int> parent(n, -1), order;
+    order.reserve(n);
+    order.push_back(0);
+
+    for (size_t i = 0; i < order.size(); i++) {
+        int u = order[i];
+        for (int v : adj[u]) {
+            if (v == parent[u])
+                continue;
+            parent[v] = u;
+            order.push_back(v);
+        }
+    }
+
+    vector<int> sz(n);
+    vector<long long> down(n, 0);
     vector<long long> ans(n, 0);
 
-    auto dfs1 = [&](auto& self, int u, int p) -> void {
+    for (int i = n - 1; i >= 0; i--) {
+        int u = order[i];
         sz[u] = 1;
         for (int v : adj[u]) {
-            if (v == p)
+            if (parent[v] != u)
                 continue;
-            self(self, v, u);
             sz[u] += sz[v];
-            ans[u] += ans[v] + sz[v];
+            down[u] += down[v] + sz[v];
         }
-    };
+    }
 
-    auto dfs2 = [&](auto& self, int u, int p) -> void {
+    ans[0] = down[0];
+    for (int u : order) {
         for (int v : adj[u]) {
-            if (v == p)
+            if (parent[v] != u)
                 continue;
             ans[v] = ans[u] + n - 2LL * sz[v];
-            self(self, v, u);
         }
-    };
-
-    dfs1(dfs1, 0, -1);
-    dfs2(dfs2, 0, -1);
+    }
     return ans;
 }
 ```

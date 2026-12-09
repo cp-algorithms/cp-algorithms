@@ -74,5 +74,20 @@ int main() {
         assert(sum_of_distances(n, adj) == brute_sum_of_distances(n, adj));
     }
 
+    const int n = 100000;
+    vector<vector<int>> path(n);
+    for (int u = 1; u < n; u++) {
+        path[u - 1].push_back(u);
+        path[u].push_back(u - 1);
+    }
+
+    assert(max_independent_set(n, path) == (n + 1) / 2);
+    vector<long long> path_distances = sum_of_distances(n, path);
+    for (int u = 0; u < n; u++) {
+        long long left = 1LL * u * (u + 1) / 2;
+        long long right = 1LL * (n - u - 1) * (n - u) / 2;
+        assert(path_distances[u] == left + right);
+    }
+
     return 0;
 }
