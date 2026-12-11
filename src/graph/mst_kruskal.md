@@ -140,4 +140,3 @@ We can use the [**Disjoint Set Union** (DSU)](../data_structures/disjoint_set_un
 * [Codeforces - Hierarchy](http://codeforces.com/contest/17/problem/B)
 * [SPOJ - Modems](https://www.spoj.com/problems/EC_MODE/)
 * [CSES - Road Reparation](https://cses.fi/problemset/task/1675)
-* [CSES - Road Construction](https://cses.fi/problemset/task/1676)
