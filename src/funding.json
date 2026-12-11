@@ -4,7 +4,7 @@
     "type": "group",
     "role": "steward",
     "name": "CP-Algorithms maintainers",
-    "email": "TODO-contact-email",
+    "email": "cp.algorithms.sponsors@gmail.com",
     "description": "CP-Algorithms is a free, ad-free collection of articles on algorithms and data structures. It started in 2014 as an English translation of e-maxx.ru. A group of volunteer maintainers runs it on GitHub. More than 400 people have written or corrected articles. Students, competitive programmers and teachers use it as a reference. Donations come through GitHub Sponsors and Open Collective. Open Source Collective is our fiscal host.",
     "webpageUrl": {
       "url": "https://cp-algorithms.com/"
