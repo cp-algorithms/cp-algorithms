@@ -1,0 +1,95 @@
+{
+  "version": "v1.1.0",
+  "entity": {
+    "type": "group",
+    "role": "steward",
+    "name": "CP-Algorithms maintainers",
+    "email": "TODO-contact-email",
+    "description": "CP-Algorithms is a free, ad-free collection of articles on algorithms and data structures. It started in 2014 as an English translation of e-maxx.ru. A group of volunteer maintainers runs it on GitHub. More than 400 people have written or corrected articles. Students, competitive programmers and teachers use it as a reference. Donations come through GitHub Sponsors and Open Collective. Open Source Collective is our fiscal host.",
+    "webpageUrl": {
+      "url": "https://cp-algorithms.com/"
+    }
+  },
+  "projects": [
+    {
+      "guid": "cp-algorithms",
+      "name": "CP-Algorithms",
+      "description": "CP-Algorithms explains algorithms and data structures with proofs and working C++ code. It covers number theory, graphs, geometry, strings, linear algebra and more. The repository has over 11,000 stars and 2,200 forks. The C++ code of about 70 articles is compiled and tested in CI.\n\nOne year of funding would pay for:\n1. Reviewing the backlog of open pull requests and issues, so contributors get timely feedback.\n2. Updating and rewriting articles that are outdated or incomplete.\n3. Tests for article code that is not yet tested.\n4. Keeping the site build and CI working.\n\nAll content stays under CC-BY-SA-4.0.",
+      "webpageUrl": {
+        "url": "https://cp-algorithms.com/"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/cp-algorithms/cp-algorithms",
+        "wellKnown": "https://github.com/cp-algorithms/cp-algorithms/blob/main/.well-known/funding-manifest-urls"
+      },
+      "licenses": [
+        "spdx:CC-BY-SA-4.0"
+      ],
+      "tags": [
+        "algorithms",
+        "data-structures",
+        "competitive-programming",
+        "education",
+        "documentation",
+        "programming",
+        "knowledge",
+        "mathematics",
+        "cpp"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "osc-bank",
+        "type": "bank",
+        "address": "https://opencollective.com/cp-algorithms",
+        "description": "Bank transfer to Open Source Collective, our fiscal host. Choose \"Bank transfer\" on the contribute page to get the account details and a payment reference, or ask hello@oscollective.org for an invoice. Mention \"cp-algorithms\" in the memo."
+      },
+      {
+        "guid": "github-sponsors",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/cp-algorithms",
+        "description": "GitHub Sponsors listing of the cp-algorithms organisation. Its fiscal host is also Open Source Collective."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "maintenance-2027",
+        "status": "active",
+        "name": "Maintenance and review, one year",
+        "amount": 25000,
+        "currency": "USD",
+        "frequency": "yearly",
+        "channels": [
+          "osc-bank",
+          "github-sponsors"
+        ],
+        "description": "Paid maintainer time for pull request review, article updates, tests and CI."
+      }
+    ],
+    "history": [
+      {
+        "year": 2024,
+        "income": 50.33,
+        "expenses": 0,
+        "currency": "USD",
+        "description": "Open Collective."
+      },
+      {
+        "year": 2025,
+        "income": 276.15,
+        "expenses": 0,
+        "currency": "USD",
+        "description": "Open Collective."
+      },
+      {
+        "year": 2026,
+        "income": 972.21,
+        "expenses": 77.99,
+        "currency": "USD",
+        "description": "Open Collective, up to 11 December 2026."
+      }
+    ]
+  }
+}
