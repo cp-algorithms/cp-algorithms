@@ -40,12 +40,19 @@ Assets live in bundles under `/preview/assets/<sha256>/`. Matching bundles are
 shared between Main and PRs. Search indexes, sitemaps, and timestamped feeds are
 excluded from these bundles.
 
-Each push to `main` runs **Clean up closed PR previews**. It checks that each PR
-is closed before removing its pages, search index and review index from the
-preview repository. It also removes bundles that no version uses. Main and its
-assets remain available. If you close a PR without merging it, its preview
-stays up until the next push to `main`. To clean up sooner, run the workflow
-manually on `main` from the Actions tab.
+**Clean up closed PR previews** runs when a PR closes. Merges into `main`
+use the push run. Each push to `main` also catches missed closures. To retry
+manually, run the workflow on `main` from the Actions tab.
+
+The workflow confirms that each PR is closed before removing its pages,
+search index and review index from the preview repository. It also removes
+bundles that no version uses. Main and its assets remain available.
+
+For cleanup on close, allow `pull_request_target` only for
+`.github/workflows/delete-preview.yml` in the repository's Actions policies.
+Keep `push` and `workflow_dispatch` enabled for that file. The close event
+runs trusted code from the default branch with access to the preview token.
+Never run code or load artifacts from the PR in this job.
 
 ## Isolation and setup
 

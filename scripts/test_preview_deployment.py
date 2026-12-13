@@ -61,9 +61,14 @@ class PreviewDeploymentTest(unittest.TestCase):
     def test_closed_preview_cleanup(self):
         workflow = yaml.load((repo/'.github/workflows/delete-preview.yml').read_text(), Loader=yaml.BaseLoader)
         triggers = workflow['on']
-        self.assertNotIn('pull_request_target', triggers)
+        self.assertEqual(triggers['pull_request_target']['types'], ['closed'])
         self.assertEqual(triggers['push']['branches'], ['main'])
         job = workflow['jobs']['delete_pr_preview']
+        self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
+        checkouts = [s['with'] for s in job['steps'] if s.get('uses', '').startswith('actions/checkout@')]
+        self.assertEqual(checkouts[0], {'path': 'source', 'persist-credentials': 'false'})
+        self.assertEqual(checkouts[1]['repository'], '${{ vars.PREVIEW_REPOSITORY }}')
+        self.assertEqual(checkouts[1]['ref'], 'gh-pages')
         cleanup = next(s['run'] for s in job['steps'] if s.get('id') == 'cleanup')
         for state in ('closed', 'open', 'error', 'unknown', 'list-error', 'missing-main', 'invalid'):
             with self.subTest(state=state), tempfile.TemporaryDirectory() as temp:

@@ -1,6 +1,8 @@
 name: Clean up closed PR previews
 
 on:
+  pull_request_target:
+    types: [closed]
   push:
     branches: [main]
   workflow_dispatch:
@@ -11,15 +13,19 @@ permissions:
 
 jobs:
   delete_pr_preview:
-    if: github.ref == 'refs/heads/main'
+    # A merge into main already triggers the push run.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      !(github.event.pull_request.merged && github.event.pull_request.base.ref == 'main')
     runs-on: ubuntu-latest
     concurrency:
       group: gh-pages
       queue: max
       cancel-in-progress: false
     steps:
+      # Use the trusted event ref. Never check out PR code or download PR artifacts.
       - name: Checkout publisher
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: source
           persist-credentials: false
@@ -30,7 +36,7 @@ jobs:
           [[ "$PREVIEW_REPOSITORY" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]]
           [[ "${PREVIEW_REPOSITORY,,}" != "${GITHUB_REPOSITORY,,}" ]]
       - name: Checkout gh-pages branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: ${{ vars.PREVIEW_REPOSITORY }}
           token: ${{ secrets.PREVIEW_DEPLOY_TOKEN }}
