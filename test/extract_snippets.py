@@ -8,10 +8,7 @@ def write_snippet(name, lines):
         for line in lines:
             f.write(line)
 
-def extract_tests(filepath):
-    filepath_short = os.path.basename(filepath) 
-    article_name = filepath_short.split('.')[0]
-
+def iter_snippets(filepath):
     snippet_start = re.compile(r"^\s*```\{.cpp\s+file=(\S+)\}$")
     snippet_end = re.compile(r"^```$")
 
@@ -23,7 +20,7 @@ def extract_tests(filepath):
 
             if in_snippet and m_end:
                 in_snippet = False
-                write_snippet(snippet_name, lines)
+                yield snippet_name, lines
 
             if in_snippet:
                 lines.append(line)
@@ -37,4 +34,5 @@ if __name__ == '__main__':
     for subdir, dirs, files in os.walk('../src/'):
         for filename in files:
             if filename.endswith(".md"):
-                extract_tests(os.path.join(subdir, filename))
+                for name, lines in iter_snippets(os.path.join(subdir, filename)):
+                    write_snippet(name, lines)
