@@ -56,6 +56,8 @@ jobs:
         run: |
           zensical build --strict
           python scripts/page_meta.py public
+      - name: Check rendered C++ snippets
+        run: python test/check_rendered_snippets.py
       - name: Upload pages as an artifact
         uses: actions/upload-artifact@v4
         with:
