@@ -25,7 +25,7 @@ jobs:
     steps:
       # Use the trusted event ref. Never check out PR code or download PR artifacts.
       - name: Checkout publisher
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@v4
         with:
           path: source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
           [[ "$PREVIEW_REPOSITORY" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]]
           [[ "${PREVIEW_REPOSITORY,,}" != "${GITHUB_REPOSITORY,,}" ]]
       - name: Checkout gh-pages branch
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@v4
         with:
           repository: ${{ vars.PREVIEW_REPOSITORY }}
           token: ${{ secrets.PREVIEW_DEPLOY_TOKEN }}
