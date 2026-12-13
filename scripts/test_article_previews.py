@@ -96,6 +96,29 @@ class ArticlePreviewsTest(unittest.TestCase):
         self.assertEqual(entries["123"]["assets"], entries["124"]["assets"])
         self.assertEqual(len(list((self.site / previews.ASSETS).iterdir())), 1)
 
+    def test_local_editor_loads_its_runtime_only_in_editor_previews(self):
+        (self.build / "preview.html").write_text(
+            '<body><script type="module" src="editor/app.js"></script></body>')
+        (self.build / "editor").mkdir()
+        (self.build / "editor/app.js").write_text("// editor")
+        (self.build / "editor/reader.html").write_text("<article></article>")
+        (self.build / "editor/runtime.wasm").write_bytes(b"runtime")
+
+        self.publish()
+        assets = self.site / previews.ASSETS
+        self.assertFalse(list(assets.rglob("runtime.wasm")))
+        self.publish(124, ["src/editor/app.js", "src/overrides/editor.html", "scripts/editor/build.py"])
+        entry = previews.registry(self.site)["124"]
+        self.assertEqual(list(entry["pages"]), ["preview.html"])
+        soup = BeautifulSoup((self.site / "124/preview.html").read_text(), "html.parser")
+        folder = assets / entry["assets"] / "editor"
+        self.assertEqual(soup.select_one('script[type="module"]')["src"],
+                         "/" + (folder / "app.js").relative_to(self.site).as_posix())
+        self.assertEqual((folder / "runtime.wasm").read_bytes(), b"runtime")
+        self.assertEqual((folder / "reader.html").read_text(), "<article></article>")
+        self.publish(125, ["mkdocs.yml"])
+        self.assertNotIn("editor/reader.html", previews.registry(self.site)["125"]["pages"])
+
     def test_asset_changes_get_a_distinct_bundle(self):
         self.publish()
         (self.build / "assets/app.js").write_text("// new app")
