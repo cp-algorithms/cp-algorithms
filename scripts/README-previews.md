@@ -38,9 +38,14 @@ snapshot of every site feature.
 
 Assets live in bundles under `/preview/assets/<sha256>/`. Matching bundles are
 shared between Main and PRs. Search indexes, sitemaps, and timestamped feeds are
-excluded from these bundles. Closing a PR removes its pages, search index and
-review index, then collects bundles no version references.
-Main and its assets remain available.
+excluded from these bundles.
+
+Each push to `main` runs **Clean up closed PR previews**. It checks that each PR
+is closed before removing its pages, search index and review index from the
+preview repository. It also removes bundles that no version uses. Main and its
+assets remain available. If you close a PR without merging it, its preview
+stays up until the next push to `main`. To clean up sooner, run the workflow
+manually on `main` from the Actions tab.
 
 ## Isolation and setup
 
