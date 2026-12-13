@@ -158,6 +158,7 @@ addEventListener("message", async ({ source, origin, data }) => {
     return;
   }
   document.body.dataset.mdColorScheme = data.theme === "dark" ? "slate" : "cpalgo";
+  document.body.dataset.mdColorPrimary = data.theme === "dark" ? "indigo" : "deep-purple";
   if (!("html" in data)) return;
   active = data.id;
   try {

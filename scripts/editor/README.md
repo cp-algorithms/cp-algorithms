@@ -10,6 +10,14 @@ immediately. In split view, **Sync scroll** follows the corresponding section
 in either direction. Turn it off to scroll independently. On small screens
 switch between **Markdown** and **Preview**. Copy your draft before leaving.
 
+The editor uses the article header, search and saved palette for the current
+site. A PR preview has its own palette. Try **Continued fractions (admonitions)**
+to edit a definition and a collapsible example. The Markdown pane colors
+common markup, formulas and code tokens as you type. It falls back to plain
+text if the CSS Custom Highlight API is unavailable or the line-number
+mirror and the textarea wrap to different heights.
+The rendered code uses Pygments.
+
 ## Build and check
 
 From the repository root, with Python 3.11 and Chrome or Chromium installed,
@@ -37,6 +45,9 @@ The browser test serves the built files at the root and under a simulated
 PR prefix. It rejects external requests and checks automatic rendering,
 scrolling, tabs, failed downloads, retry and the long-formula fallback. Also try
 the longer examples in both themes, cancel during startup and preview again.
+When updating Zensical or the shared header, check the inline script hashes in
+`src/overrides/editor.html`. Review any changed scripts before updating the
+hashes. The editor omits analytics, remote fonts and GitHub statistics.
 
 ## How it works
 

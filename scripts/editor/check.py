@@ -36,13 +36,21 @@ def check(browser, root, path, width, interrupt=False):
 
     context.route("**/*", serve)
     page = context.new_page()
+    page.on("pageerror", lambda error: unexpected.append(str(error)))
+    page.add_init_script("""document.addEventListener("securitypolicyviolation", event =>
+        console.error("Blocked in editor: " + event.violatedDirective))""")
+    page.on("console", lambda msg: unexpected.append(msg.text) if msg.text.startswith("Blocked in editor:") else None)
     page.goto("https://editor.test/" + path)
     source = page.locator("#source")
     expect(source).to_have_value(re.compile("Example article"))
     assert page.locator("header img").evaluate("image => image.naturalWidth > 0")
     expect(page.locator("#example")).to_be_enabled()
     expect(page.locator("[data-mode=result]")).to_be_enabled()
-    expect(page.get_by_role("link", name="How to Contribute")).to_have_attribute("href", re.compile("contrib.html$"))
+    page.locator("#about").click()
+    help_dialog = page.locator("dialog.md-typeset")
+    expect(help_dialog.get_by_role("link", name="How to Contribute")).to_have_attribute("href", re.compile("contrib.html$"))
+    help_dialog.get_by_role("button", name="Close").click()
+    expect(help_dialog).to_be_hidden()
     status = page.locator("#status")
     if retry:
         expect(status).to_have_attribute("data-kind", "error", timeout=15000)
@@ -57,8 +65,44 @@ def check(browser, root, path, width, interrupt=False):
     assert frame.locator("body").evaluate("() => self.origin === 'null' && location.origin === 'https://editor.test'")
     expect(frame.locator("mjx-container svg")).to_have_count(1)
     expect(frame.locator("pre code")).to_contain_text("return gcd")
+    assert page.evaluate("""() => {
+        const [first] = CSS.highlights.get("keyword");
+        return first.startContainer.data.slice(first.startOffset, first.endOffset) === "int";
+    }""")
+    expect(page.locator("#numbers .math").first).to_have_text("$$a^2 + b^2 = c^2$$")
+    page.locator("label[for=__palette_1]").click()
+    expect(frame.locator("body")).to_have_attribute("data-md-color-scheme", "slate")
+    page.locator("label[for=__palette_0]").click()
+    expect(frame.locator("body")).to_have_attribute("data-md-color-scheme", "cpalgo")
     assert "pyodide.asm.wasm" in requested
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator(".md-search__button" if width > 720 else "label[for=__search]").click()
+    search = page.get_by_role("combobox", name="Search", exact=True)
+    search.fill("Dijkstra")
+    expect(page.locator('a[role=option][href*="dijkstra"]').first).to_be_visible()
+    page.keyboard.press("Escape")
+    page.keyboard.press("Escape")
+    expect(search).to_be_hidden()
+
+    page.select_option("#example", index=1)
+    expect(frame.locator("h1")).to_have_text("Binary Exponentiation")
+    if width > 720:
+        expect(source).to_have_class("highlighted")
+        assert source.evaluate("""el => el.value === Array.from(
+            document.querySelectorAll('#numbers > div'), line => line.textContent).join('\\n')""")
+    formulas = frame.locator("span.arithmatex:has(mjx-assistive-mml)")
+    assert formulas.evaluate_all("""nodes => nodes.length > 0 && nodes.every(el =>
+        el.scrollWidth <= el.clientWidth || el.clientWidth >= el.parentElement.clientWidth - 1)""")
+
+    page.select_option("#example", label="Continued fractions (admonitions)")
+    expect(frame.locator(".admonition.info").first).to_contain_text("Definition", timeout=15000)
+    frame.locator("details.example summary").first.click()
+    expect(frame.locator("details.example[open]").first).to_be_visible()
+    if width > 720:
+        # Highlighting array indices used to change wrapping in the Python example.
+        page.set_viewport_size({"width": 900, "height": 850})
+        expect(source).to_have_class("highlighted")
+        page.set_viewport_size({"width": width, "height": 850})
 
     page.get_by_role("button", name="Markdown", exact=True).click()
     before = requested.copy()
@@ -79,16 +123,18 @@ def check(browser, root, path, width, interrupt=False):
     source.fill('---\ntags: [Translated]\n---\t\n\n# Example\n\n'
                 '!!! info "Definition"\n    Text\n\n??? hint "Proof"\n    Details\n\n'
                 '$$a=b$$ \n$$c=d$$\n\n'
-                '<figure><img src="plot.png"><figcaption>Plot</figcaption></figure>\n\n'
+                + "$" + "a+" * 80 + "z$\n\n"
+                + '<figure><img src="plot.png"><figcaption>Plot</figcaption></figure>\n\n'
                 + "A long paragraph. " * 30 + "\n\n```cpp\n" + "x" * 120 + "\n```")
     source.press("Control+Enter")
     expect(frame.locator("h1")).to_have_text("Example")
     expect(frame.locator("article")).not_to_contain_text("Translated")
     expect(frame.locator(".admonition.info .admonition-title")).to_have_text("Definition")
     expect(frame.locator(".admonition")).to_have_css("border-left-width", "4px")
-    frame.locator("summary").click()
+    frame.locator("summary").press("Enter")
     expect(frame.locator("details[open] p")).to_be_visible()
-    expect(frame.locator("mjx-container svg")).to_have_count(2)
+    expect(frame.locator("mjx-container svg")).to_have_count(3)
+    assert frame.locator("span.arithmatex").evaluate("el => el.clientWidth > 0 && el.scrollWidth > el.clientWidth")
     expect(frame.locator("figure figcaption")).to_have_text("Plot")
     assert frame.locator("article").evaluate("el => el.getBoundingClientRect().right <= innerWidth")
     page.locator("[data-mode=source]").click()
@@ -122,7 +168,7 @@ def main():
     with sync_playwright() as playwright, tempfile.TemporaryDirectory() as tmp:
         browser = playwright.chromium.launch(
             executable_path=shutil.which("google-chrome") or shutil.which("chromium"),
-            chromium_sandbox=True,
+            chromium_sandbox=True, ignore_default_args=["--hide-scrollbars"],
         )
         check(browser, build, EDITOR, 1360, interrupt=True)
         root = Path(tmp).resolve()

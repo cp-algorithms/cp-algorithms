@@ -24,16 +24,10 @@ let current = 0,
   debounce,
   last = -1,
   busy = false;
-const theme = () => document.documentElement.dataset.theme;
-
-function applyTheme(dark) {
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.body.dataset.mdColorScheme = dark ? "slate" : "cpalgo";
-  $("#theme").setAttribute("aria-pressed", dark);
+const theme = () => document.body.dataset.mdColorScheme === "slate" ? "dark" : "light";
+new MutationObserver(() => {
   frame?.contentWindow.postMessage({ theme: theme() }, "*");
-}
-$("#theme").onclick = () => applyTheme(theme() !== "dark");
-applyTheme(matchMedia("(prefers-color-scheme:dark)").matches);
+}).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
 $("#about").onclick = () => $("dialog").showModal();
 
 function layout(mode) {
@@ -66,24 +60,87 @@ function position() {
   $("#position").textContent = "Ln " + v.split("\n").length + ", Col " + (v.length - v.lastIndexOf("\n"));
 }
 
+// Color common Markdown and code tokens in the existing line-number mirror.
+// Keep the textarea authoritative for input, selection, copying and undo.
+const prose = /\$\$[^$]+\$\$|\$[^$]+\$|`[^`]+`|\*\*[^*]+\*\*|!?\[[^\[\]]*\]\([^)]*\)/g;
+const code = /\/\/.*|"[^"]*"|'[^']*'|\b(?:int|long|bool|void|auto|const|return|if|else|for|while|break|continue|struct|class|true|false|def|in|range)\b|\b\d+\b/g;
+
+// Ranges leave each line as a single text node. Inserting spans around
+// tokens can introduce line breaks that aren't present in the textarea.
+if (CSS.highlights) {
+  for (const name of ["keyword", "number", "literal", "math", "heading"])
+    CSS.highlights.set(name, new Highlight());
+}
+
+function clearTokens(line) {
+  for (const [color, range] of line.tokens || []) color.delete(range);
+  line.tokens = [];
+}
+
+function highlight(line, text, block) {
+  const fence = text.trimStart().match(/^`{3,}|^~{3,}|^\$\$/)?.[0];
+  let next = block;
+  if (block === "$$") {
+    if (text.trimEnd().endsWith("$$")) next = "";
+  } else if (block) {
+    if (fence === block) next = "";
+  } else if (fence === "$$") {
+    if (!text.trimStart().slice(2).includes("$$")) next = "$$";
+  } else if (fence) next = fence;
+  if (line.textContent === text && line.dataset.block === block) return next;
+  line.dataset.block = block;
+  clearTokens(line);
+  line.textContent = text;
+  line.className = "";
+  if (block === "$$" || fence === "$$") line.className = "math";
+  else if (fence || (!block && /^\s*(?:#{1,6}|!!!|\?\?\?\+?|===)\s/.test(text))) line.className = "heading";
+  else if (CSS.highlights) {
+    for (const { 0: word, index } of text.matchAll(block ? code : prose)) {
+      const name = block
+        ? (/^\d/.test(word) ? "number" : /^\w/.test(word) ? "keyword" : "literal")
+        : (word[0] === "$" ? "math" : word[0] === "`" ? "literal" : "heading");
+      const range = new StaticRange({
+        startContainer: line.firstChild, startOffset: index,
+        endContainer: line.firstChild, endOffset: index + word.length,
+      });
+      const color = CSS.highlights.get(name);
+      color.add(range);
+      line.tokens.push([color, range]);
+    }
+  }
+  return next;
+}
+
 function update() {
   const lines = input.value.slice(0, 100001).split("\n", 10000);
   const numbers = $("#numbers");
   // Mirror wrapped lines without rebuilding the whole gutter on each keystroke.
-  while (numbers.childElementCount > lines.length) numbers.lastElementChild.remove();
+  while (numbers.childElementCount > lines.length) {
+    clearTokens(numbers.lastElementChild);
+    numbers.lastElementChild.remove();
+  }
+  let block = "";
   lines.forEach((text, i) => {
     const line = numbers.children[i] || numbers.appendChild(document.createElement("div"));
-    if (line.textContent !== (text || " ")) line.textContent = text || " ";
+    block = highlight(line, text, block);
   });
   sizeNumbers();
   headings = [...numbers.children].filter((line) => /^#{1,6}\s/.test(line.textContent));
-  numbers.scrollTop = input.scrollTop;
   position();
 }
 
 function sizeNumbers() {
-  $("#numbers").style.width = input.clientWidth + input.offsetLeft + "px";
+  const numbers = $("#numbers");
+  // Subtract the scrollbar, preserving fractional pane widths for line wrapping.
+  numbers.style.right = input.offsetWidth - input.clientWidth + "px";
+  // Fall back to native text if the mirror is truncated or wraps differently.
+  input.classList.toggle("highlighted", !!CSS.highlights && input.value.length <= 100000 &&
+    numbers.childElementCount === input.value.split("\n").length &&
+    numbers.scrollHeight === input.scrollHeight);
+  numbers.scrollTop = input.scrollTop;
 }
+input.oncompositionstart = () => input.classList.add("composing");
+input.oncompositionend = () => input.classList.remove("composing");
 new ResizeObserver(sizeNumbers).observe(input);
 input.onselectionchange = position;
 

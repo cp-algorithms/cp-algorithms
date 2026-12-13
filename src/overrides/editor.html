@@ -1,92 +1,99 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
-    />
-    <meta name="robots" content="noindex" />
-    <link rel="icon" href="favicon.ico" />
-    <title>Article editor · {{ config.site_name }}</title>
-    <link rel="stylesheet" href="editor/runtime/theme.css" />
-    <link rel="stylesheet" href="stylesheets/extra.css" />
-    <link rel="stylesheet" href="editor/editor.css" />
-  </head>
-  <body dir="ltr" data-md-color-scheme="cpalgo" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
-    <header class="md-header md-header--shadow">
-      <nav class="md-header__inner md-grid" aria-label="Header">
-        <a href="index.html" class="md-header__button md-logo"><img src="apple-touch-icon.png" alt="Home" /></a>
-        <div class="md-header__title">
-          <div class="md-header__ellipsis">
-            <div class="md-header__topic">
-              <a href="index.html" class="md-ellipsis">{{ config.site_name }}</a>
-            </div>
-          </div>
-        </div>
-        <button id="theme" class="md-header__button md-icon" title="Toggle dark mode" aria-label="Dark mode">
-          {% for palette in config.theme.palette %}
-            {% include ".icons/" ~ palette.toggle.icon ~ ".svg" %}
-          {% endfor %}
-        </button>
-        <a href="contrib.html" class="md-header__button md-icon" aria-label="How to Contribute" title="How to Contribute">
-          {% include ".icons/material/pencil.svg" %}
-        </a>
-        <button id="about" class="md-header__button md-icon" title="Editor help" aria-label="Editor help">
-          {% include ".icons/material/help-circle-outline.svg" %}
-        </button>
-      </nav>
-    </header>
-    <main>
-      <h1 class="md-visually-hidden">Article editor</h1>
-      <div class="toolbar">
-        <select id="example" aria-label="Choose a draft" disabled>
-          <option>Example article</option>
-          <option>Binary exponentiation</option>
-          <option>Breadth-first search</option>
-          <option>2-SAT</option>
-          <option>Blank draft</option>
-        </select>
-        <label class="sync"><input type="checkbox" id="sync" checked /> Sync scroll</label>
-        <div class="modes" role="group" aria-label="Workspace layout">
-          <button data-mode="source">Markdown</button>
-          <button data-mode="split" id="split">Split</button>
-          <button data-mode="result" title="Preview (Ctrl+Enter)">Preview</button>
-        </div>
+{% extends "main.html" %}
+
+{% block site_meta %}
+  {{ super() }}
+  {# Only the pinned theme's scope, header, palette and anchor scripts may run inline. #}
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'none';
+    script-src 'self'
+      'sha256-NtDSpqsbRHTCuvO0w09HWywQFB8wasC3z/ikU4KgRmk='
+      'sha256-xevo6hem5GXILZksoUXOLwtqNXL16XbWp2iz9ReKs5g='
+      'sha256-DrEMJJ29sL7vIloQzly+VUGMxKcBTMII+OfW7Y8AkG4='
+      'sha256-/8wPdzX9q0NNJXyA5lzsLojXFpkeaXVxhbfkUOQaWy8=';
+    style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:;
+    worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+  <meta name="robots" content="noindex" />
+{% endblock %}
+
+{% block fonts %}{% endblock %}
+{% block analytics %}{% endblock %}
+{% block extrahead %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ 'editor/editor.css' | url }}" />
+{% endblock %}
+
+{# Keep the repository links without fetching GitHub statistics while editing. #}
+{% macro navigation(markup) %}
+  {{ markup | replace('data-md-component="source"', '')
+            | replace('href=""', 'href="index.html"')
+            | replace('src="./favicon.ico"', 'src="./apple-touch-icon.png"')
+            | replace('onclick="scrollToTop()"', '') | safe }}
+{% endmacro %}
+{% block header %}{{ navigation(super()) }}{% endblock %}
+{% block site_nav %}{{ navigation(super()) }}{% endblock %}
+
+{% block container %}
+  <div class="md-content" data-md-component="content" id="__skip" tabindex="-1">
+    <h1 class="md-visually-hidden">Article editor</h1>
+    <div class="toolbar">
+      <select id="example" aria-label="Choose a draft" disabled>
+        <option>Example article</option>
+        <option>Binary exponentiation</option>
+        <option>Breadth-first search</option>
+        <option>2-SAT</option>
+        <option>Continued fractions (admonitions)</option>
+        <option>Blank draft</option>
+      </select>
+      <label class="sync"><input type="checkbox" id="sync" checked /> Sync scroll</label>
+      <div class="modes" role="group" aria-label="Workspace layout">
+        <button data-mode="source">Markdown</button>
+        <button data-mode="split" id="split">Split</button>
+        <button data-mode="result" title="Preview (Ctrl+Enter)">Preview</button>
       </div>
-      <div id="panes">
-        <section id="input" aria-label="Editor">
-          <label class="md-visually-hidden" for="source">Markdown</label>
-          <div id="numbers" aria-hidden="true"></div>
-          {{ page.content | safe }}
-        </section>
-        <section id="viewport" data-src="editor/reader.html" aria-label="Article preview"></section>
-      </div>
-      <footer>
-        <span id="position"></span>
-        <span id="status" role="status"></span>
-        <button id="cancel" hidden>Cancel</button>
-        <button id="retry" hidden>Retry</button>
-      </footer>
-    </main>
-    <dialog class="md-typeset">
-      <h2>Article editor</h2>
-      <p>
-        The preview updates when you pause typing. Use Ctrl+Enter or ⌘+Enter for an immediate preview.
-        Switch between examples without losing edits. Copy your work before leaving or reloading.
-      </p>
-      <p>
-        Drafts stay in this tab. Links are inactive and diagrams appear as labels.
-        Use the built site to check images, templates and navigation.
-      </p>
-      <p>
-        Samples are from CP-Algorithms contributors under CC BY-SA 4.0. The renderer uses
-        <a href="https://github.com/pyodide/pyodide/tree/314.0.8">Pyodide</a>,
-        Python-Markdown, PyMdown Extensions, Pygments, DOMPurify and MathJax.
-      </p>
-      <form method="dialog"><button class="md-button md-button--primary">Close</button></form>
-    </dialog>
-    <script type="module" src="editor/app.js"></script>
-  </body>
-</html>
+    </div>
+    <div id="panes">
+      <section id="input" aria-label="Editor">
+        <label class="md-visually-hidden" for="source">Markdown</label>
+        <div id="numbers" aria-hidden="true"></div>
+        {{ page.content | safe }}
+      </section>
+      <section id="viewport" data-src="editor/reader.html" aria-label="Article preview"></section>
+    </div>
+    <footer>
+      <button id="about" class="md-icon" title="Editor help" aria-label="Editor help">
+        {% include ".icons/material/help-circle-outline.svg" %}
+      </button>
+      <span id="position"></span>
+      <span id="status" role="status"></span>
+      <button id="cancel" hidden>Cancel</button>
+      <button id="retry" hidden>Retry</button>
+    </footer>
+  </div>
+  <dialog class="md-typeset">
+    <h2>Article editor</h2>
+    <p>
+      <a href="contrib.html">How to Contribute</a>
+    </p>
+    <p>
+      The preview updates when you pause typing. Use Ctrl+Enter or ⌘+Enter for an immediate preview.
+      Switch between examples without losing edits. Copy your work before leaving or reloading.
+    </p>
+    <p>
+      Drafts stay in this tab. Links are inactive and diagrams appear as labels.
+      Use the built site to check images, templates and navigation.
+    </p>
+    <p>
+      Samples are from CP-Algorithms contributors under CC BY-SA 4.0. The renderer uses
+      <a href="https://github.com/pyodide/pyodide/tree/314.0.8">Pyodide</a>,
+      Python-Markdown, PyMdown Extensions, Pygments, DOMPurify and MathJax.
+    </p>
+    <form method="dialog"><button class="md-button md-button--primary">Close</button></form>
+  </dialog>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+  {# Load the theme bundle without the site's extra scripts and external MathJax. #}
+  {{ super() | split("</script>") | first | safe }}</script>
+  <script src="{{ 'javascript/sidebar-toggle.js' | url }}"></script>
+  <script type="module" src="{{ 'editor/app.js' | url }}"></script>
+{% endblock %}

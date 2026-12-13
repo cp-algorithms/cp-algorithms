@@ -85,7 +85,8 @@ def build():
     # Read the actual examples as text, without embedding drafts in a script.
     src = ASSETS.parents[1]
     samples = [(src / name).read_text() for name in
-               ("algebra/binary-exp.md", "graph/breadth-first-search.md", "graph/2SAT.md")]
+               ("algebra/binary-exp.md", "graph/breadth-first-search.md", "graph/2SAT.md",
+                "algebra/continued-fractions.md")]
     (ASSETS / "examples.json").write_text(json.dumps(samples))
 
 
