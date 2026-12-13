@@ -9,18 +9,10 @@ article {
 }
 article > :first-child { margin-top: 0; }
 .md-typeset a { cursor: default; }
-.md-typeset .codebox { position: relative; background: var(--md-code-bg-color); padding-top: 32px; }
-.md-typeset .codebox pre { margin: 0; }
-.md-typeset .copy {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  padding: 4px 8px;
-  border: 1px solid var(--md-default-fg-color--lightest);
-  border-radius: 6px;
-  background: var(--md-default-bg-color);
-  font-size: 12px;
-}
+.codebox { position: relative; }
+.md-code__button:not(:empty) { width: auto; color: var(--md-typeset-a-color); }
+.md-code__button:not(:empty):after { display: none; }
+.md-typeset .codebox pre code { padding-right: 2rem; }
 button { color: var(--md-default-fg-color); cursor: pointer; }
 button:hover { color: var(--md-typeset-a-color); }
 .md-typeset .tabbed-labels { display: flex; gap: 16px; overflow-x: auto; }

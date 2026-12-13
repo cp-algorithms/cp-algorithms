@@ -5,131 +5,87 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="favicon.ico" />
-    <title>Article preview · CP-Algorithms</title>
+    <title>Article editor · {{ config.site_name }}</title>
+    <link rel="stylesheet" href="editor/runtime/theme.css" />
+    <link rel="stylesheet" href="stylesheets/extra.css" />
     <link rel="stylesheet" href="editor/editor.css" />
   </head>
-  <body>
-    <header>
-      <img alt="" src="apple-touch-icon.png" />
-      <a href="index.html"><strong>CP-Algorithms</strong></a>
-      <div class="spacer"></div>
-      <div class="row">
-        <svg viewBox="0 0 24 24">
-          <rect x="5" y="10" width="14" height="11" rx="2" />
-          <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
-        </svg>
-        Local only
-      </div>
-      <button id="theme" title="Toggle light and dark" aria-label="Toggle dark theme">
-        <svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" /></svg>
-        <svg viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
-        </svg>
-      </button>
-    </header>
-    <main>
-      <div class="toolbar">
-        <h1>Article preview</h1>
-        <div class="modes" role="group" aria-label="Workspace layout">
-          <button data-mode="source" aria-label="Editor" title="Editor">
-            <svg viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16" /></svg>
-            <span>Editor</span>
-          </button>
-          <button data-mode="split" id="split" aria-label="Split" title="Split">
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <path d="M12 4v16" />
-            </svg>
-            <span>Split</span>
-          </button>
-          <button data-mode="result" aria-label="Reader" title="Reader">
-            <svg viewBox="0 0 24 24">
-              <path d="M2 12q10-16 20 0-10 16-20 0Z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            <span>Reader</span>
-          </button>
-        </div>
-        <div class="spacer"></div>
-        <button id="cancel" hidden>Cancel</button>
-        <button id="render" disabled>
-          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z" /></svg>
-          <span>Preview</span>
-          <kbd>Ctrl ↵</kbd>
-        </button>
-      </div>
-      <div id="panes">
-        <section id="input">
-          <div class="panelhead">
-            <svg viewBox="0 0 24 24"><path d="m4 16 12-12a3 3 0 0 1 4 4L8 20l-5 1Z M14 6l4 4" /></svg>
-            <label for="source">Markdown</label>
-            <div class="spacer"></div>
-            <select aria-label="Choose a draft" id="example" disabled>
-              <option>Example article</option>
-              <option>Binary exponentiation</option>
-              <option>Breadth-first search</option>
-              <option>2-SAT</option>
-              <option>Blank draft</option>
-            </select>
-          </div>
-          <div class="editor">
-            <div id="numbers" aria-hidden="true"></div>
-            {{ page.content | safe }}
-          </div>
-          <div class="bottom row">
-            <span id="position"></span>
-            <div class="spacer"></div>
-            <span id="count"></span>
-          </div>
-        </section>
-        <section id="output">
-          <div class="panelhead">
-            <svg viewBox="0 0 24 24"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14" /></svg>
-            <h2>Preview</h2>
-            <div class="spacer"></div>
-            <div id="status" role="status" class="status">Ready</div>
-          </div>
-          <div id="viewport" data-src="editor/reader.html">
-            <div id="intro">
-              <svg viewBox="0 0 24 24"><path d="M4 3h10l5 5v13H4zM14 3v6h5M8 12h7m-7 4h5" /></svg>
-              <strong>Preview your article</strong>
-              <p>Press Preview to check formulas, code blocks and tabs alongside your draft.</p>
+  <body dir="ltr" data-md-color-scheme="cpalgo" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+    <header class="md-header md-header--shadow">
+      <nav class="md-header__inner md-grid" aria-label="Header">
+        <a href="index.html" class="md-header__button md-logo"><img src="apple-touch-icon.png" alt="Home" /></a>
+        <div class="md-header__title">
+          <div class="md-header__ellipsis">
+            <div class="md-header__topic">
+              <a href="index.html" class="md-ellipsis">{{ config.site_name }}</a>
             </div>
           </div>
-          <div class="bottom row" id="message" aria-live="polite">
-            The first preview downloads the renderer. Your text stays in this tab.
-          </div>
+        </div>
+        <button id="theme" class="md-header__button md-icon" title="Toggle dark mode" aria-label="Dark mode">
+          {% for palette in config.theme.palette %}
+            {% include ".icons/" ~ palette.toggle.icon ~ ".svg" %}
+          {% endfor %}
+        </button>
+        <a href="contrib.html" class="md-header__button md-icon" aria-label="How to Contribute" title="How to Contribute">
+          {% include ".icons/material/pencil.svg" %}
+        </a>
+        <button id="about" class="md-header__button md-icon" title="Editor help" aria-label="Editor help">
+          {% include ".icons/material/help-circle-outline.svg" %}
+        </button>
+      </nav>
+    </header>
+    <main>
+      <h1 class="md-visually-hidden">Article editor</h1>
+      <div class="toolbar">
+        <select id="example" aria-label="Choose a draft" disabled>
+          <option>Example article</option>
+          <option>Binary exponentiation</option>
+          <option>Breadth-first search</option>
+          <option>2-SAT</option>
+          <option>Blank draft</option>
+        </select>
+        <label class="sync"><input type="checkbox" id="sync" checked /> Sync scroll</label>
+        <div class="modes" role="group" aria-label="Workspace layout">
+          <button data-mode="source">Markdown</button>
+          <button data-mode="split" id="split">Split</button>
+          <button data-mode="result" title="Preview (Ctrl+Enter)">Preview</button>
+        </div>
+      </div>
+      <div id="panes">
+        <section id="input" aria-label="Editor">
+          <label class="md-visually-hidden" for="source">Markdown</label>
+          <div id="numbers" aria-hidden="true"></div>
+          {{ page.content | safe }}
         </section>
+        <section id="viewport" data-src="editor/reader.html" aria-label="Article preview"></section>
       </div>
       <footer>
-        <span>Drafts stay in this tab. Copy your work before closing.</span>
-        <div class="spacer"></div>
-        <a href="contrib.html">How to Contribute</a>
-        <button id="about">About</button>
+        <span id="position"></span>
+        <span id="status" role="status"></span>
+        <button id="cancel" hidden>Cancel</button>
+        <button id="retry" hidden>Retry</button>
       </footer>
     </main>
-    <dialog>
-      <h2>Browser article preview</h2>
+    <dialog class="md-typeset">
+      <h2>Article editor</h2>
       <p>
-        Use Ctrl+Enter or ⌘+Enter to render. Switch between examples without losing edits. On small screens,
-        use Editor to return to your draft.
+        The preview updates when you pause typing. Use Ctrl+Enter or ⌘+Enter for an immediate preview.
+        Switch between examples without losing edits. Copy your work before leaving or reloading.
       </p>
       <p>
-        Drafts live in memory until you reload or close this tab. The preview keeps links inactive and
-        replaces images with labels. It skips templates and site navigation. Use the PR preview to check the
-        built article.
+        Drafts stay in this tab. Links are inactive and diagrams appear as labels.
+        Use the built site to check images, templates and navigation.
       </p>
       <p>
         Samples are from CP-Algorithms contributors under CC BY-SA 4.0. The renderer uses
         <a href="https://github.com/pyodide/pyodide/tree/314.0.8">Pyodide</a>,
         Python-Markdown, PyMdown Extensions, Pygments, DOMPurify and MathJax.
       </p>
-      <form method="dialog"><button>Close</button></form>
+      <form method="dialog"><button class="md-button md-button--primary">Close</button></form>
     </dialog>
     <script type="module" src="editor/app.js"></script>
   </body>

@@ -4,9 +4,11 @@ Open `/preview.html` to edit Markdown alongside the rendered article.
 Drafts are converted in the browser. The editor never falls back to the
 old Cloud Function.
 
-Press **Preview** or Ctrl+Enter to load the renderer and convert the draft.
-The source and result scroll independently. On small screens use **Editor**
-to return to the draft. Copy your text before reloading or leaving the page.
+Opening the editor loads the renderer and previews the sample. The preview
+updates after a 450 ms typing pause. Press Ctrl+Enter or ⌘+Enter to update
+immediately. In split view, **Sync scroll** follows the corresponding section
+in either direction. Turn it off to scroll independently. On small screens
+switch between **Markdown** and **Preview**. Copy your draft before leaving.
 
 ## Build and check
 
@@ -32,13 +34,13 @@ updating Pyodide, check the Python version in `pyodide-lock.json` and update
 both license files. The Python wheels retain their license metadata.
 
 The browser test serves the built files at the root and under a simulated
-PR prefix. It rejects external requests and checks lazy loading, rendering,
-tabs, a failed download and retry, and the long-formula fallback. Also try
+PR prefix. It rejects external requests and checks automatic rendering,
+scrolling, tabs, failed downloads, retry and the long-formula fallback. Also try
 the longer examples in both themes, cancel during startup and preview again.
 
 ## How it works
 
-The first preview starts a Pyodide worker and a sandboxed reader. The worker
+The editor starts a Pyodide worker and a sandboxed reader. The worker
 loads Python Markdown and its extensions from the same site. It passes the
 draft to a new parser on each render. The [preview publisher](../README-previews.md)
 rewrites the module URL and the reader's `data-src` independently. This lets the

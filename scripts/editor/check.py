@@ -15,6 +15,7 @@ from article_previews import EDITOR, publish
 def check(browser, root, path, width, interrupt=False):
     context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
     requested, unexpected = [], []
+    retry = interrupt
 
     def serve(route):
         nonlocal interrupt
@@ -39,20 +40,18 @@ def check(browser, root, path, width, interrupt=False):
     source = page.locator("#source")
     expect(source).to_have_value(re.compile("Example article"))
     assert page.locator("header img").evaluate("image => image.naturalWidth > 0")
-    assert not {"worker.js", "pyodide.asm.wasm", "tex-svg.js"}.intersection(requested)
     expect(page.locator("#example")).to_be_enabled()
-    expect(page.locator("#render")).to_be_enabled()
+    expect(page.locator("[data-mode=result]")).to_be_enabled()
     expect(page.get_by_role("link", name="How to Contribute")).to_have_attribute("href", re.compile("contrib.html$"))
     status = page.locator("#status")
-    if interrupt:
-        draft = source.input_value()
-        source.press("Control+Enter")
-        expect(status).to_have_text("Could not render")
-        expect(source).to_have_value(draft)
-        page.locator("#render").click()
-    else:
-        source.press("Control+Enter")
-    expect(status).to_have_text("Up to date", timeout=35000)
+    if retry:
+        expect(status).to_have_attribute("data-kind", "error", timeout=15000)
+        expect(source).to_have_value(re.compile("Example article"))
+        page.locator("#retry").click()
+    expect(status).to_have_attribute("data-kind", "ok", timeout=35000)
+    if width < 720:
+        expect(source).to_be_visible()
+        page.locator("[data-mode=result]").click()
     frame = page.frame_locator("iframe")
     expect(page.locator("iframe")).to_have_attribute("sandbox", "allow-scripts")
     assert frame.locator("body").evaluate("() => self.origin === 'null' && location.origin === 'https://editor.test'")
@@ -61,28 +60,28 @@ def check(browser, root, path, width, interrupt=False):
     assert "pyodide.asm.wasm" in requested
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
-    page.get_by_role("button", name="Editor", exact=True).click()
+    page.get_by_role("button", name="Markdown", exact=True).click()
     before = requested.copy()
     long_formula = "$" + "x" * 4001 + "$"
     source.fill("# Second draft\n\n[link](other.md) ![plot](https://example.invalid/plot.png)\n\n"
                 "=== \"First\"\n    One\n\n=== \"Second\"\n    Two\n\n" + long_formula)
-    page.locator("#render").click()
+    source.press("Control+Enter")
     expect(frame.locator("h1")).to_have_text("Second draft")
     expect(frame.locator("article a[href], article img")).to_have_count(0)
     expect(frame.locator(".placeholder")).to_contain_text("plot")
     frame.get_by_role("tab", name="First").press("ArrowRight")
     expect(frame.get_by_role("tabpanel", name="Second")).to_be_visible()
-    expect(page.locator("#message")).to_contain_text("shown as TeX")
+    expect(status).to_contain_text("shown as TeX")
     expect(frame.locator(".arithmatex")).to_have_text(long_formula)
 
     # Cases from Ternary Search, Josephus and Continued Fractions.
-    page.get_by_role("button", name="Editor", exact=True).click()
+    page.get_by_role("button", name="Markdown", exact=True).click()
     source.fill('---\ntags: [Translated]\n---\t\n\n# Example\n\n'
                 '!!! info "Definition"\n    Text\n\n??? hint "Proof"\n    Details\n\n'
                 '$$a=b$$ \n$$c=d$$\n\n'
                 '<figure><img src="plot.png"><figcaption>Plot</figcaption></figure>\n\n'
                 + "A long paragraph. " * 30 + "\n\n```cpp\n" + "x" * 120 + "\n```")
-    page.locator("#render").click()
+    source.press("Control+Enter")
     expect(frame.locator("h1")).to_have_text("Example")
     expect(frame.locator("article")).not_to_contain_text("Translated")
     expect(frame.locator(".admonition.info .admonition-title")).to_have_text("Definition")
@@ -92,6 +91,28 @@ def check(browser, root, path, width, interrupt=False):
     expect(frame.locator("mjx-container svg")).to_have_count(2)
     expect(frame.locator("figure figcaption")).to_have_text("Plot")
     assert frame.locator("article").evaluate("el => el.getBoundingClientRect().right <= innerWidth")
+    page.locator("[data-mode=source]").click()
+    source.fill("# First edit")
+    source.fill("# Latest edit")
+    expect(status).to_have_attribute("data-kind", "ok")
+    expect(source).to_be_visible()
+    page.locator("[data-mode=result]").click()
+    expect(frame.locator("h1")).to_have_text("Latest edit")
+    page.select_option("#example", index=2)
+    expect(frame.get_by_role("tab").first).to_be_visible()
+    if width > 720:
+        page.locator("#split").click()
+        source.evaluate("el => el.scrollTop = el.scrollHeight")
+        reader = page.frames[1]
+        expect(frame.locator("article > :last-child")).to_be_in_viewport()
+        assert reader.evaluate("Math.abs(scrollY + innerHeight - document.documentElement.scrollHeight) <= 1")
+        reader.evaluate("scrollTo(0, 0)")
+        expect(source).to_have_js_property("scrollTop", 0)
+        page.locator("#sync").uncheck()
+        source.evaluate("el => el.scrollTop = 400")
+        source.press("Control+Enter")
+        expect(status).to_have_attribute("data-kind", "ok")
+        assert reader.evaluate("scrollY") == 0
     assert requested == before and not unexpected, (requested, unexpected)
     context.close()
 

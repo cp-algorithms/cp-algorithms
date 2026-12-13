@@ -106,11 +106,15 @@ function addCopyButtons(doc) {
     const box = document.createElement("div");
     box.className = "codebox";
     const b = document.createElement("button");
-    b.className = "copy";
-    b.textContent = "Copy";
+    b.className = "md-code__button";
+    b.dataset.mdType = "copy";
+    b.title = "Copy code";
     b.setAttribute("aria-label", "Copy code");
     pre.replaceWith(box);
-    box.append(pre, b);
+    const nav = document.createElement("div");
+    nav.className = "md-code__nav";
+    nav.append(b);
+    box.append(pre, nav);
     b.onclick = () => {
       const s = getSelection();
       s.removeAllRanges();
@@ -122,18 +126,41 @@ function addCopyButtons(doc) {
       } catch {
         b.textContent = "Ctrl+C";
       }
-      setTimeout(() => (b.textContent = "Copy"), 1800);
+      setTimeout(() => (b.textContent = ""), 1800);
     };
   }
 }
 
+let active, ignoreTop;
+function measure() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const headings = [...article.querySelectorAll("h1,h2,h3,h4,h5,h6")].map(
+    (node) => node.getBoundingClientRect().top + scrollY,
+  );
+  post({ reader: { max, headings } });
+}
+new ResizeObserver(measure).observe(article);
+addEventListener("scroll", () => {
+  if (scrollY !== ignoreTop) post({ top: scrollY });
+  ignoreTop = undefined;
+});
+
 addEventListener("message", async ({ source, origin, data }) => {
   if (self === parent || source !== parent || origin !== location.origin || !data || typeof data !== "object")
     return;
+  if (data.scroll !== undefined) {
+    scrollTo(0, data.scroll);
+    ignoreTop = scrollY;
+    return;
+  }
+  if (data.cancel) {
+    active = null;
+    return;
+  }
   document.body.dataset.mdColorScheme = data.theme === "dark" ? "slate" : "cpalgo";
   if (!("html" in data)) return;
+  active = data.id;
   try {
-    const y = data.keep ? scrollY : 0;
     const doc = prepare(data.html);
     MathJax.texReset();
     // Bound the amount of work and yield between batches so Cancel stays responsive.
@@ -150,6 +177,7 @@ addEventListener("message", async ({ source, origin, data }) => {
         for (const part of parts) {
           if (++count > 1000 || performance.now() > deadline || part.math.length > 4000) break;
           if (count % 20 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+          if (active !== data.id) return;
           const math = MathJax.tex2svg(part.math, { display: part.display });
           if (math.querySelector("[data-mml-node=merror],a,image,foreignObject,[data-mjx-error]")) break;
           output.append(formula.slice(end, part.start.n), math);
@@ -160,14 +188,16 @@ addEventListener("message", async ({ source, origin, data }) => {
         block.textContent = formula;
       }
     }
+    const y = data.keep ? scrollY : 0;
     article.replaceChildren(doc);
     scrollTo(0, y);
+    ignoreTop = scrollY;
     post({
       done: data.id,
-      links: article.querySelectorAll("a,.placeholder").length,
       plain: [...article.querySelectorAll(".arithmatex")].filter((n) => !n.querySelector("mjx-container"))
         .length,
     });
+    measure();
   } catch {
     post({ fail: data.id });
   }

@@ -32,11 +32,13 @@ def render(source):
   return py.globals.get("render");
 }
 
-let renderer;
+let renderer, latest;
 self.onmessage = async ({ data: { id, text } }) => {
+  latest = id;
   try {
     renderer ??= start();
     const render = await renderer;
+    if (id !== latest) return;
     const html = render(text);
     if (html.length > 2400000) throw Error("Output too large");
     postMessage({ id, html });

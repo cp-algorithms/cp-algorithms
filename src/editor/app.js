@@ -1,8 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const input = $("#source"),
-  run = $("#render"),
   choice = $("#example"),
-  msg = $("#message"),
   statusBox = $("#status");
 const small = matchMedia("(max-width:720px)");
 // The editor also works with the built-in sample if extra examples are unavailable.
@@ -23,13 +21,14 @@ let current = 0,
   pending,
   serial = 0,
   timer,
-  started,
+  debounce,
   last = -1,
   busy = false;
 const theme = () => document.documentElement.dataset.theme;
 
 function applyTheme(dark) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.body.dataset.mdColorScheme = dark ? "slate" : "cpalgo";
   $("#theme").setAttribute("aria-pressed", dark);
   frame?.contentWindow.postMessage({ theme: theme() }, "*");
 }
@@ -39,10 +38,14 @@ $("#about").onclick = () => $("dialog").showModal();
 
 function layout(mode) {
   $("#panes").dataset.mode = mode;
+  $("#sync").disabled = mode !== "split";
   for (const b of document.querySelectorAll(".modes button"))
     b.setAttribute("aria-pressed", mode === b.dataset.mode);
 }
-for (const b of document.querySelectorAll(".modes button")) b.onclick = () => layout(b.dataset.mode);
+for (const b of document.querySelectorAll(".modes button")) b.onclick = () => {
+  layout(b.dataset.mode);
+  if (b.dataset.mode !== "source" && debounce) preview();
+};
 
 function resize() {
   layout(small.matches ? "source" : "split");
@@ -50,13 +53,12 @@ function resize() {
 small.onchange = resize;
 resize();
 
-function state(label, kind, explain) {
+function state(label, kind = "") {
   busy = kind === "busy";
   $("#cancel").hidden = !busy;
+  $("#retry").hidden = kind !== "error" && kind !== "cancelled";
   statusBox.dataset.kind = kind;
   statusBox.textContent = label;
-  msg.textContent = explain;
-  run.querySelector("span").textContent = busy ? "Restart" : kind === "error" ? "Retry" : "Preview";
 }
 
 function position() {
@@ -74,11 +76,10 @@ function update() {
     if (line.textContent !== (text || " ")) line.textContent = text || " ";
   });
   sizeNumbers();
+  headings = [...numbers.children].filter((line) => /^#{1,6}\s/.test(line.textContent));
   numbers.scrollTop = input.scrollTop;
-  $("#count").textContent = input.value.length.toLocaleString("en-US") + " characters";
   position();
 }
-input.onscroll = () => ($("#numbers").scrollTop = input.scrollTop);
 
 function sizeNumbers() {
   $("#numbers").style.width = input.clientWidth + input.offsetLeft + "px";
@@ -86,53 +87,90 @@ function sizeNumbers() {
 new ResizeObserver(sizeNumbers).observe(input);
 input.onselectionchange = position;
 
-function clearResult() {
+// Use the tops of matching sections as anchors. Interpolate within a section
+// and fall back to proportional scrolling if the heading counts differ.
+let reader, ignoreTop, headings;
+function sync(fromSource) {
+  if (!reader || !$("#sync").checked || $("#sync").disabled || last !== current) return;
+  const max = input.scrollHeight - input.clientHeight;
+  if (max <= 0 || reader.max <= 0) return;
+  const points = [[0, 0]];
+  if (headings.length === reader.headings.length) {
+    headings.forEach((line, i) => {
+      const x = line.offsetTop, y = reader.headings[i];
+      if (x > points.at(-1)[0] && y > points.at(-1)[1] && x < max && y < reader.max)
+        points.push([x, y]);
+    });
+  }
+  points.push([max, reader.max]);
+  const axis = fromSource ? 0 : 1;
+  const top = fromSource ? input.scrollTop : reader.top;
+  const i = points.findIndex((p, i) => i > 0 && p[axis] >= top);
+  if (i < 1) return;
+  const a = points[i - 1], b = points[i];
+  const fraction = (top - a[axis]) / (b[axis] - a[axis]);
+  const target = a[1 - axis] + fraction * (b[1 - axis] - a[1 - axis]);
+  if (fromSource) frame.contentWindow.postMessage({ scroll: target }, "*");
+  else {
+    input.scrollTop = target;
+    ignoreTop = input.scrollTop;
+  }
+}
+
+input.onscroll = () => {
+  $("#numbers").scrollTop = input.scrollTop;
+  if (ignoreTop !== input.scrollTop) sync(true);
+  ignoreTop = undefined;
+};
+$("#sync").onchange = () => sync(true);
+
+function invalidate() {
+  serial++;
+  clearTimeout(debounce);
+  debounce = null;
+  clearTimeout(timer);
+  pending = null;
+  if (busy && frameReady) frame.contentWindow.postMessage({ cancel: true }, "*");
+}
+
+function stop(label, kind) {
+  invalidate();
+  worker?.terminate();
+  worker = null;
   frame?.remove();
   frame = null;
   frameReady = false;
+  reader = null;
   last = -1;
-  $("#intro").hidden = false;
+  state(label, kind);
 }
 
-function stop(label, kind, why) {
-  serial++;
-  clearTimeout(timer);
-  pending = null;
-  worker?.terminate();
-  worker = null;
-  clearResult();
-  state(label, kind, why);
-}
-$("#cancel").onclick = () => stop("Cancelled", "", "Draft preserved. Press Preview to try again.");
+$("#cancel").onclick = () => stop("Preview cancelled", "cancelled");
+$("#retry").onclick = preview;
 
 function fail() {
-  stop("Could not render", "error", "Draft preserved. Try a shorter section or press Retry.");
+  stop("Preview failed. Your draft is still here.", "error");
 }
 
 choice.onchange = () => {
   drafts[current] = input.value;
-  if (busy) stop("", "", "");
-  else clearResult();
   current = choice.selectedIndex;
+  if (frame) frame.hidden = true;
+  last = -1;
+  reader = null;
   input.value = drafts[current];
   input.scrollTop = 0;
   input.scrollLeft = 0;
   input.setSelectionRange(0, 0);
   update();
-  state("Ready", "", "Press Preview to render this draft.");
+  preview();
 };
-input.setSelectionRange(0, 0);
-update();
 
 input.oninput = () => {
-  if (busy) stop("Edited", "", "Press Preview to render your changes.");
-  else
-    state(
-      "Edited",
-      "",
-      last === current ? "Preview shows an earlier version." : "Press Preview to render your changes.",
-    );
+  invalidate();
   update();
+  state("Editing");
+  debounce = setTimeout(preview, 450);
 };
 
 function paint() {
@@ -144,6 +182,16 @@ function paint() {
 
 addEventListener("message", (e) => {
   if (!frame || e.source !== frame.contentWindow || e.origin !== "null" || !e.data) return;
+  if (e.data.reader) {
+    reader = e.data.reader;
+    sync(true);
+    return;
+  }
+  if (reader && e.data.top !== undefined) {
+    reader.top = e.data.top;
+    sync(false);
+    return;
+  }
   if (e.data.ready) {
     frameReady = true;
     paint();
@@ -157,41 +205,21 @@ addEventListener("message", (e) => {
   clearTimeout(timer);
   last = current;
   frame.hidden = false;
-  $("#intro").hidden = true;
-  state(
-    "Up to date",
-    "ok",
-    "Rendered in " +
-      Math.round(performance.now() - started) +
-      " ms" +
-      (e.data.links ? " · Links and images are inactive." : " · On this device") +
-      (e.data.plain ? " · " + e.data.plain + (e.data.plain === 1 ? " formula" : " formulas") + " shown as TeX." : ""),
-  );
+
+  const n = e.data.plain;
+  state(n ? n + (n === 1 ? " formula" : " formulas") + " shown as TeX" : "Local draft · Copy before leaving", "ok");
 });
 
 function preview() {
-  if (busy) stop("", "", "");
-  if (small.matches) layout("result");
-  else if ($("#panes").dataset.mode === "source") layout("split");
-  const id = ++serial,
-    text = input.value;
+  invalidate();
+  const id = serial, text = input.value;
   if (!text.trim() || text.length > 100000 || text.split("\n").length > 10000) {
-    clearResult();
-    state(
-      "Check draft",
-      "error",
-      !text.trim()
-        ? "Add some Markdown before previewing."
-        : "Limit the draft to 100,000 characters and 10,000 lines.",
-    );
+    if (frame) frame.hidden = true;
+    last = -1;
+    state(text.trim() ? "Limit the draft to 100,000 characters and 10,000 lines." : "Start typing to preview");
     return;
   }
-  started = performance.now();
-  state(
-    worker ? "Rendering" : "Starting renderer",
-    "busy",
-    "Working locally. You can cancel and keep editing.",
-  );
+  state(worker ? "Updating preview…" : "Loading preview…", "busy");
   timer = setTimeout(() => {
     if (serial === id) fail();
   }, 30000);
@@ -226,11 +254,12 @@ function preview() {
   }
 }
 
-run.disabled = false;
-run.onclick = preview;
 input.onkeydown = (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
     e.preventDefault();
-    preview();
+    layout(small.matches ? "result" : "split");
+    if (!busy) preview();
   }
 };
+update();
+preview();
