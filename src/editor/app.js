@@ -217,8 +217,9 @@ function preview() {
       frame.setAttribute("sandbox", "allow-scripts");
       frame.title = "Rendered article";
       frame.hidden = true;
-      frame.src = new URL("reader.html", import.meta.url);
-      $("#viewport").append(frame);
+      const viewport = $("#viewport");
+      frame.src = viewport.dataset.src;
+      viewport.append(frame);
     }
   } catch {
     fail();

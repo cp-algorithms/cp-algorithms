@@ -2,8 +2,9 @@ import { loadPyodide } from "./runtime/pyodide.mjs";
 
 async function start() {
   const dir = new URL("runtime/", import.meta.url);
-  const [py, ...wheels] = await Promise.all([
+  const [py, settings, ...wheels] = await Promise.all([
     loadPyodide({ indexURL: dir.href }),
+    fetch(new URL("markdown.json", dir)).then((response) => response.text()),
     ...["markdown.zip", "pymdown.zip", "pygments.zip"].map(async (name) => {
       const response = await fetch(new URL(name, dir));
       if (!response.ok) throw Error("Could not load " + name);
@@ -11,26 +12,20 @@ async function start() {
     }),
   ]);
   for (const wheel of wheels) py.unpackArchive(wheel, "zip");
+  py.globals.set("settings", settings);
   // The draft is a string argument. Never run templates or includes.
   py.runPython(String.raw`
 from markdown import Markdown
 from pymdownx import emoji
+import json
 import re
 
-extensions = {
-    "pymdownx.arithmatex": {"generic": True, "tex_inline_wrap": ["$", "$"], "tex_block_wrap": ["$$", "$$"]},
-    "pymdownx.highlight": {},
-    "admonition": {},
-    "pymdownx.details": {},
-    "pymdownx.superfences": {},
-    "pymdownx.tabbed": {"alternate_style": True},
-    "pymdownx.emoji": {"emoji_index": emoji.twemoji, "emoji_generator": emoji.to_alt},
-    "attr_list": {},
-    "tables": {},
-}
+extensions = json.loads(settings)
+if "pymdownx.emoji" in extensions:
+    extensions["pymdownx.emoji"] = {"emoji_index": emoji.twemoji, "emoji_generator": emoji.to_alt}
 
 def render(source):
-    text = re.sub(r"\A---\n.*?\n---(?:\n|$)", "", source, flags=re.S, count=1)
+    text = re.sub(r"\A---[ \t]*\n.*?\n---[ \t]*(?:\n|$)", "", source, flags=re.S, count=1)
     text = re.sub(r"{%\s*(?:end)?raw\s*%}", "", text)
     return Markdown(extensions=list(extensions), extension_configs=extensions).convert(text)
 `);

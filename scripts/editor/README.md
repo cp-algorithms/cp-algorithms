@@ -10,15 +10,18 @@ to return to the draft. Copy your text before reloading or leaving the page.
 
 ## Build and check
 
-From the repository root, with Python 3.11 and Chrome or Chromium installed, run:
+From the repository root, with Python 3.11 and Chrome or Chromium installed,
+use a virtual environment so the installer and the editor share one Python:
 
 ```sh
+python3 -m venv .venv
+. .venv/bin/activate
 scripts/install-zensical.sh
-python -m pip install -r scripts/preview-requirements.txt playwright==1.66.0
-python scripts/editor/build.py
+python3 -m pip install -r scripts/preview-requirements.txt playwright==1.66.0
+python3 scripts/editor/build.py
 zensical build --strict
-python scripts/editor/check.py
-python -m http.server 8000 --bind 127.0.0.1 --directory public
+python3 scripts/editor/check.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
 Open <http://127.0.0.1:8000/preview.html>. The build downloads pinned
@@ -37,17 +40,24 @@ the longer examples in both themes, cancel during startup and preview again.
 
 The first preview starts a Pyodide worker and a sandboxed reader. The worker
 loads Python Markdown and its extensions from the same site. It passes the
-draft to a new parser on each render. Keep its extension list aligned with
-`mkdocs.yml`. Only the editor page needs these assets. The [preview publisher](../README-previews.md)
-includes them when it selects that page and rewrites the module URL. The
-worker and reader resolve sibling files relative to that module.
+draft to a new parser on each render. The [preview publisher](../README-previews.md)
+rewrites the module URL and the reader's `data-src` independently. This lets the
+reader load whether the publisher treats it as a page or a bundled asset.
+
+`build.py` reads Zensical's resolved `mkdocs.yml` settings for the extensions
+listed in `article_settings`, including tables, admonitions, collapsible
+sections, tabs, highlighting and math. Check new extensions before adding
+them to that list. The reader uses the site's theme and `extra.css`, with
+local controls for tabs and code copying. It uses Unicode emoji and
+MathJax SVG output. It skips heading permalinks and the table of contents.
 
 Treat draft HTML as untrusted. The reader uses DOMPurify, disables links and
 images, and converts supported formulas to SVG with MathJax. Keep the frame
 sandboxed without same-origin access. The editor sends the fragment to that
 frame only. It does not store drafts, send them to a server or evaluate
 template expressions.
-Use the normal site build to check navigation, images and macros.
+Use the normal site build to check navigation, links, images, inline SVG,
+redirects and macros.
 
 The editor limits drafts to 100,000 UTF-16 code units and 10,000 lines.
 It stops the worker on cancellation or a 30-second timeout. The reader

@@ -6,7 +6,32 @@ from pathlib import Path
 import tarfile
 import urllib.request
 
+from zensical.config import get_builtin_theme_dir, parse_config
+
 ASSETS = Path(__file__).resolve().parents[2] / "src/editor/runtime"
+
+
+def article_settings():
+    config = parse_config(str(ASSETS.parents[2] / "mkdocs.yml"))
+    # Share the article parser, never the site's template or file-loading plugins.
+    supported = {
+        "tables", "pymdownx.arithmatex", "pymdownx.highlight", "admonition",
+        "pymdownx.details", "pymdownx.superfences", "pymdownx.tabbed",
+        "attr_list", "pymdownx.emoji", "meta",
+    }
+    settings = {
+        name: config["mdx_configs"][name] if name != "pymdownx.emoji" else {}
+        for name in config["markdown_extensions"] if name in supported
+    }
+    (ASSETS / "markdown.json").write_text(json.dumps(settings))
+
+    # The theme filenames contain a hash. Reference the same files as the site.
+    folder = Path("assets/stylesheets") / config["theme"]["variant"]
+    styles = []
+    for name in ("main", "palette"):
+        path, = (Path(get_builtin_theme_dir()) / folder).glob(f"{name}.*.min.css")
+        styles.append(f'@import url("../../{folder}/{path.name}");\n')
+    (ASSETS / "theme.css").write_text("".join(styles))
 
 
 def download(url, digest):
@@ -26,6 +51,7 @@ def npm(package, version, digest, files):
 
 def build():
     ASSETS.mkdir(exist_ok=True)
+    article_settings()
     npm("pyodide", "314.0.8", "9a52704e0ae5b07aaacb8e4fed9f1658e8024694a078695ea45ac79dee4cefcb",
         {name: name for name in ("pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm",
                                  "pyodide-lock.json", "python_stdlib.zip")})

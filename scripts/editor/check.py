@@ -55,6 +55,7 @@ def check(browser, root, path, width, interrupt=False):
     expect(status).to_have_text("Up to date", timeout=35000)
     frame = page.frame_locator("iframe")
     expect(page.locator("iframe")).to_have_attribute("sandbox", "allow-scripts")
+    assert frame.locator("body").evaluate("() => self.origin === 'null' && location.origin === 'https://editor.test'")
     expect(frame.locator("mjx-container svg")).to_have_count(1)
     expect(frame.locator("pre code")).to_contain_text("return gcd")
     assert "pyodide.asm.wasm" in requested
@@ -73,6 +74,24 @@ def check(browser, root, path, width, interrupt=False):
     expect(frame.get_by_role("tabpanel", name="Second")).to_be_visible()
     expect(page.locator("#message")).to_contain_text("shown as TeX")
     expect(frame.locator(".arithmatex")).to_have_text(long_formula)
+
+    # Cases from Ternary Search, Josephus and Continued Fractions.
+    page.get_by_role("button", name="Editor", exact=True).click()
+    source.fill('---\ntags: [Translated]\n---\t\n\n# Example\n\n'
+                '!!! info "Definition"\n    Text\n\n??? hint "Proof"\n    Details\n\n'
+                '$$a=b$$ \n$$c=d$$\n\n'
+                '<figure><img src="plot.png"><figcaption>Plot</figcaption></figure>\n\n'
+                + "A long paragraph. " * 30 + "\n\n```cpp\n" + "x" * 120 + "\n```")
+    page.locator("#render").click()
+    expect(frame.locator("h1")).to_have_text("Example")
+    expect(frame.locator("article")).not_to_contain_text("Translated")
+    expect(frame.locator(".admonition.info .admonition-title")).to_have_text("Definition")
+    expect(frame.locator(".admonition")).to_have_css("border-left-width", "4px")
+    frame.locator("summary").click()
+    expect(frame.locator("details[open] p")).to_be_visible()
+    expect(frame.locator("mjx-container svg")).to_have_count(2)
+    expect(frame.locator("figure figcaption")).to_have_text("Plot")
+    assert frame.locator("article").evaluate("el => el.getBoundingClientRect().right <= innerWidth")
     assert requested == before and not unexpected, (requested, unexpected)
     context.close()
 

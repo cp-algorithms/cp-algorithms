@@ -1,4 +1,4 @@
-// This frame has an opaque origin. Only accept drafts from the hosting site.
+// The sandbox makes self.origin opaque. location.origin still identifies the reader URL.
 const post = (data) => parent.postMessage(data, location.origin);
 window.MathJax = {
   startup: {
@@ -8,7 +8,12 @@ window.MathJax = {
       return Promise.resolve();
     },
   },
-  tex: { packages: ["base", "ams", "newcommand", "noundefined"], maxBuffer: 4096, maxMacros: 1000 },
+  tex: {
+    inlineMath: [["$", "$"]],
+    packages: ["base", "ams", "newcommand", "noundefined"],
+    maxBuffer: 4096,
+    maxMacros: 1000,
+  },
   svg: { fontCache: "none" },
   options: { enableMenu: false },
 };
@@ -16,7 +21,7 @@ window.MathJax = {
 const article = document.querySelector("article");
 const purify = window.DOMPurify;
 const allowed =
-  "h1 h2 h3 h4 h5 h6 p span div b i u em strong sup sub s code pre blockquote a img ul ol li dl dt dd hr br table thead tbody tfoot tr th td summary details label kbd del mark ins samp var abbr".split(
+  "h1 h2 h3 h4 h5 h6 p span div b i u em strong sup sub s code pre blockquote a img ul ol li dl dt dd hr br table thead tbody tfoot tr th td summary details label kbd del mark ins samp var abbr figure figcaption center tt".split(
     " ",
   );
 
@@ -36,6 +41,15 @@ function prepare(html) {
   }
   for (const a of doc.querySelectorAll("a")) {
     a.title = "Links are inactive in local previews";
+  }
+  for (const figure of doc.querySelectorAll("figure")) {
+    if (figure.querySelector(".placeholder") || [...figure.childNodes].some(
+      (node) => node.nodeName !== "FIGCAPTION" && node.textContent.trim(),
+    )) continue;
+    const note = document.createElement("span");
+    note.className = "placeholder";
+    note.textContent = "Figure hidden in this preview";
+    figure.prepend(note);
   }
   activateTabs(doc);
   addCopyButtons(doc);
@@ -116,7 +130,7 @@ function addCopyButtons(doc) {
 addEventListener("message", async ({ source, origin, data }) => {
   if (self === parent || source !== parent || origin !== location.origin || !data || typeof data !== "object")
     return;
-  document.documentElement.dataset.theme = data.theme;
+  document.body.dataset.mdColorScheme = data.theme === "dark" ? "slate" : "cpalgo";
   if (!("html" in data)) return;
   try {
     const y = data.keep ? scrollY : 0;
@@ -126,17 +140,22 @@ addEventListener("message", async ({ source, origin, data }) => {
     const deadline = performance.now() + 3500;
     let count = 0;
     for (const block of doc.querySelectorAll("span.arithmatex,div.arithmatex")) {
-      const formula = block.textContent.trim(),
-        display = formula.startsWith("$$");
-      const text = display ? formula.slice(2, -2) : formula.slice(1, -1);
-      if (++count > 1000 || performance.now() > deadline) break;
-      if (count % 20 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
-      if (text.length > 4000) continue;
+      if (count >= 1000 || performance.now() > deadline) break;
+      const formula = block.textContent.trim();
+      // Adjacent display equations can share an arithmatex wrapper.
+      const parts = MathJax.startup.document.inputJax[0].findMath([formula]);
+      const output = document.createDocumentFragment();
+      let end = 0;
       try {
-        const math = MathJax.tex2svg(text, { display });
-        if (!math.querySelector("[data-mml-node=merror],a,image,foreignObject,[data-mjx-error]")) {
-          block.replaceChildren(math);
+        for (const part of parts) {
+          if (++count > 1000 || performance.now() > deadline || part.math.length > 4000) break;
+          if (count % 20 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+          const math = MathJax.tex2svg(part.math, { display: part.display });
+          if (math.querySelector("[data-mml-node=merror],a,image,foreignObject,[data-mjx-error]")) break;
+          output.append(formula.slice(end, part.start.n), math);
+          end = part.end.n;
         }
+        if (end === formula.length && parts.length) block.replaceChildren(output);
       } catch {
         block.textContent = formula;
       }

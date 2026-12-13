@@ -98,7 +98,8 @@ class ArticlePreviewsTest(unittest.TestCase):
 
     def test_local_editor_loads_its_runtime_only_in_editor_previews(self):
         (self.build / "preview.html").write_text(
-            '<body><script type="module" src="editor/app.js"></script></body>')
+            '<body><div id="viewport" data-src="editor/reader.html"></div>'
+            '<script type="module" src="editor/app.js"></script></body>')
         (self.build / "editor").mkdir()
         (self.build / "editor/app.js").write_text("// editor")
         (self.build / "editor/reader.html").write_text("<article></article>")
@@ -116,6 +117,8 @@ class ArticlePreviewsTest(unittest.TestCase):
                          "/" + (folder / "app.js").relative_to(self.site).as_posix())
         self.assertEqual((folder / "runtime.wasm").read_bytes(), b"runtime")
         self.assertEqual((folder / "reader.html").read_text(), "<article></article>")
+        self.assertEqual(self.site / soup.select_one("#viewport")["data-src"].lstrip("/"),
+                         folder / "reader.html")
         self.publish(125, ["mkdocs.yml"])
         self.assertNotIn("editor/reader.html", previews.registry(self.site)["125"]["pages"])
 
