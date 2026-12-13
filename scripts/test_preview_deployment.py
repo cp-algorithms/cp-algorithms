@@ -46,6 +46,8 @@ else:
 fake_git = '''#!/usr/bin/python3
 import os, pathlib, sys
 root = pathlib.Path(os.environ['FIXTURE_ROOT'])
+if 'commit' in sys.argv:
+    (root/'message').write_text(sys.argv[sys.argv.index('-m') + 1])
 if 'push' in sys.argv:
     (root/'pushed').touch()
 sys.exit(1 if 'diff' in sys.argv else 0)
@@ -151,6 +153,9 @@ esac
                     version = 'main' if is_main else '123'
                     self.assertEqual(registry[version]['pages'], {'old.html':f'/project/{version}/old.html'})
                     landing = 'main' if is_main else 'preview/123'
+                    target = 'main' if is_main else 'test/site#123'
+                    self.assertEqual((root/'message').read_text(),
+                                     f'Preview for {target} ({sha}) at https://previews.example/project/{landing}/')
                     self.assertIn(f'url=https://previews.example/project/{landing}/', (root/'output').read_text())
 
 

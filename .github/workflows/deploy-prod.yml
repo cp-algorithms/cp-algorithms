@@ -123,13 +123,18 @@ jobs:
             --build "public/$PR_NUMBER" --site published --pr "$PR_NUMBER" \
             "${args[@]}" --revision "$BUILD_SHA" --site-url "$PREVIEW_SITE_URL" \
             --summary "$RUNNER_TEMP/preview-summary.md"
-          review_url="$PREVIEW_SITE_URL/preview/$PR_NUMBER/"
-          if [ "$PR_NUMBER" = main ]; then review_url="$PREVIEW_SITE_URL/main/"; fi
+          if [ "$PR_NUMBER" = main ]; then
+            target=main
+            review_url="$PREVIEW_SITE_URL/main/"
+          else
+            target="$GITHUB_REPOSITORY#$PR_NUMBER"
+            review_url="$PREVIEW_SITE_URL/preview/$PR_NUMBER/"
+          fi
           git -C published config user.name "github-actions[bot]"
           git -C published config user.email "github-actions[bot]@users.noreply.github.com"
           git -C published add --all
           if ! git -C published diff --cached --quiet; then
-            git -C published commit -m "Preview for $PR_NUMBER ($BUILD_SHA) at $review_url"
+            git -C published commit -m "Preview for $target ($BUILD_SHA) at $review_url"
             git -C published push origin HEAD:gh-pages
           fi
           cat "$RUNNER_TEMP/preview-summary.md" >> "$GITHUB_STEP_SUMMARY"
