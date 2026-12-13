@@ -12,6 +12,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from article_previews import EDITOR, publish
 
 
+def check_source(source):
+    expect(source).to_be_visible()
+    aligned = source.evaluate("""el => !!CSS.highlights &&
+        el.scrollHeight === document.querySelector('#numbers').scrollHeight""")
+    if aligned:
+        expect(source).to_contain_class("highlighted")
+    else:
+        expect(source).not_to_contain_class("highlighted")
+        assert source.evaluate("el => getComputedStyle(el).color === getComputedStyle(el.parentElement).color")
+
+
 def check(browser, root, path, width, interrupt=False):
     context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
     requested, unexpected = [], []
@@ -36,6 +47,9 @@ def check(browser, root, path, width, interrupt=False):
 
     context.route("**/*", serve)
     page = context.new_page()
+    if width < 720:
+        # Exercise native text throughout the narrow-screen editing test.
+        page.add_init_script("Object.defineProperty(CSS, 'highlights', { value: undefined })")
     page.on("pageerror", lambda error: unexpected.append(str(error)))
     page.add_init_script("""document.addEventListener("securitypolicyviolation", event =>
         console.error("Blocked in editor: " + event.violatedDirective))""")
@@ -57,18 +71,19 @@ def check(browser, root, path, width, interrupt=False):
         expect(source).to_have_value(re.compile("Example article"))
         page.locator("#retry").click()
     expect(status).to_have_attribute("data-kind", "ok", timeout=35000)
+    check_source(source)
     if width < 720:
-        expect(source).to_be_visible()
         page.locator("[data-mode=result]").click()
     frame = page.frame_locator("iframe")
     expect(page.locator("iframe")).to_have_attribute("sandbox", "allow-scripts")
     assert frame.locator("body").evaluate("() => self.origin === 'null' && location.origin === 'https://editor.test'")
     expect(frame.locator("mjx-container svg")).to_have_count(1)
     expect(frame.locator("pre code")).to_contain_text("return gcd")
-    assert page.evaluate("""() => {
-        const [first] = CSS.highlights.get("keyword");
-        return first.startContainer.data.slice(first.startOffset, first.endOffset) === "int";
-    }""")
+    if page.evaluate("!!CSS.highlights"):
+        assert page.evaluate("""() => {
+            const [first] = CSS.highlights.get("keyword");
+            return first.startContainer.data.slice(first.startOffset, first.endOffset) === "int";
+        }""")
     expect(page.locator("#numbers .math").first).to_have_text("$$a^2 + b^2 = c^2$$")
     page.locator("label[for=__palette_1]").click()
     expect(frame.locator("body")).to_have_attribute("data-md-color-scheme", "slate")
@@ -87,7 +102,7 @@ def check(browser, root, path, width, interrupt=False):
     page.select_option("#example", index=1)
     expect(frame.locator("h1")).to_have_text("Binary Exponentiation")
     if width > 720:
-        expect(source).to_have_class("highlighted")
+        check_source(source)
         assert source.evaluate("""el => el.value === Array.from(
             document.querySelectorAll('#numbers > div'), line => line.textContent).join('\\n')""")
     formulas = frame.locator("span.arithmatex:has(mjx-assistive-mml)")
@@ -101,7 +116,7 @@ def check(browser, root, path, width, interrupt=False):
     if width > 720:
         # Highlighting array indices used to change wrapping in the Python example.
         page.set_viewport_size({"width": 900, "height": 850})
-        expect(source).to_have_class("highlighted")
+        check_source(source)
         page.set_viewport_size({"width": width, "height": 850})
 
     page.get_by_role("button", name="Markdown", exact=True).click()
@@ -141,7 +156,7 @@ def check(browser, root, path, width, interrupt=False):
     source.fill("# First edit")
     source.fill("# Latest edit")
     expect(status).to_have_attribute("data-kind", "ok")
-    expect(source).to_be_visible()
+    check_source(source)
     page.locator("[data-mode=result]").click()
     expect(frame.locator("h1")).to_have_text("Latest edit")
     page.select_option("#example", index=2)
