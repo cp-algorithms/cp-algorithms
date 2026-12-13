@@ -58,6 +58,52 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
 '''
 
 class PreviewDeploymentTest(unittest.TestCase):
+    def test_closed_preview_cleanup(self):
+        workflow = yaml.load((repo/'.github/workflows/delete-preview.yml').read_text(), Loader=yaml.BaseLoader)
+        triggers = workflow['on']
+        self.assertEqual(triggers['pull_request_target']['types'], ['closed'])
+        self.assertEqual(triggers['push']['branches'], ['main'])
+        job = workflow['jobs']['delete_pr_preview']
+        self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
+        checkouts = [s['with'] for s in job['steps'] if s.get('uses', '').startswith('actions/checkout@')]
+        self.assertEqual(checkouts[0], {'path': 'source', 'persist-credentials': 'false'})
+        self.assertEqual(checkouts[1]['repository'], '${{ vars.PREVIEW_REPOSITORY }}')
+        self.assertEqual(checkouts[1]['ref'], 'gh-pages')
+        cleanup = next(s['run'] for s in job['steps'] if s.get('id') == 'cleanup')
+        for state in ('closed', 'open', 'error', 'unknown', 'list-error', 'missing-main', 'invalid'):
+            with self.subTest(state=state), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root/'source').symlink_to(repo, target_is_directory=True)
+                site = root/'published'
+                entries = {'main': {}, '123': {}, '124': {}}
+                if state == 'missing-main':
+                    del entries['main']
+                if state == 'invalid':
+                    entries['123\n124'] = {}
+                for number in entries:
+                    (site/'preview'/number).mkdir(parents=True)
+                index = site/'preview/index.json'
+                index.write_text(json.dumps(entries))
+                gh = root/'gh'
+                gh.write_text("""#!/bin/bash
+case "$*" in
+    *'/pulls?'*) [[ "$STATE" != list-error ]] || exit 1; echo 123 ;;
+    *'/pulls/124'*) [[ "$STATE" != error ]] || exit 1; echo "$STATE" ;;
+    *) exit 1 ;;
+esac
+""")
+                gh.chmod(0o755)
+                env = dict(os.environ, PATH=str(root)+':'+os.environ['PATH'],
+                           STATE='closed' if state in ('missing-main', 'invalid') else state,
+                           RUNNER_TEMP=temp, GITHUB_REPOSITORY='test/site')
+                result = subprocess.run(['bash', '-eo', 'pipefail', '-c', cleanup],
+                                        cwd=site, env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode == 0, state in ('closed', 'open'), result.stderr)
+                if state == 'closed':
+                    del entries['124']
+                self.assertEqual(json.loads(index.read_text()), entries)
+                self.assertEqual({p.name for p in (site/'preview').iterdir() if p.is_dir()}, set(entries))
+
     def test_publication_guards(self):
         for scenario in ('current', 'already-stale', 'advance-during-files', 'already-closed', 'close-during-files',
                          'missing-token', 'same-repo', 'same-origin', 'production-origin', 'wrong-pages-branch', 'missing-main',
