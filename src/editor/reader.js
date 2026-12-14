@@ -184,12 +184,13 @@ addEventListener("scroll", () => {
   ignoreTop = undefined;
 });
 
-async function typeset(blocks, id) {
-  MathJax.texReset();
+// Typeset in document order. `state` carries the formula count across calls,
+// so a draft split into several calls renders exactly the same formulas.
+const FIRST = 50;
+async function typeset(blocks, id, state) {
   // Yield between batches. A slow frame must not change which formulas render.
-  let count = 0;
   for (const block of blocks) {
-    if (count >= 1000) break;
+    if (state.count >= 1000) break;
     const formula = block.textContent.trim();
     // Adjacent display equations can share an arithmatex wrapper.
     const parts = MathJax.startup.document.inputJax[0].findMath([formula]);
@@ -197,8 +198,8 @@ async function typeset(blocks, id) {
     let end = 0;
     try {
       for (const part of parts) {
-        if (++count > 1000 || part.math.length > 4000) break;
-        if (count % 20 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+        if (++state.count > 1000 || part.math.length > 4000) break;
+        if (state.count % 20 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
         if (active !== id) return;
         const math = MathJax.tex2svg(part.math, { display: part.display });
         if (math.querySelector("[data-mml-node=merror],a,image,foreignObject,[data-mjx-error]")) break;
@@ -244,7 +245,14 @@ addEventListener("message", async ({ source, origin, data }) => {
     const old = article.querySelectorAll(selector);
     const reuse = data.keep && old.length === blocks.length && blocks.every((block, i) =>
       !block.childElementCount && block.tagName === old[i].tagName && block.textContent.trim() === old[i].tex);
-    if (!reuse) await typeset(blocks, data.id);
+    // A new article appears once its first formulas are ready, and the rest
+    // render in place. An edit keeps the old view until everything is ready.
+    const state = { count: 0 };
+    const first = data.keep ? blocks.length : FIRST;
+    if (!reuse) {
+      MathJax.texReset();
+      await typeset(blocks.slice(0, first), data.id, state);
+    }
     if (active !== data.id) return;
     const y = data.keep ? scrollY : 0;
     if (reuse) {
@@ -256,6 +264,11 @@ addEventListener("message", async ({ source, origin, data }) => {
     article.replaceChildren(doc);
     scrollTo(0, y);
     ignoreTop = scrollY;
+    post({ shown: data.id });
+    if (first < blocks.length) {
+      await typeset(blocks.slice(first), data.id, state);
+      if (active !== data.id) return;
+    }
     post({
       done: data.id,
       plain: [...article.querySelectorAll(".arithmatex")].filter((n) => !n.querySelector("mjx-container"))

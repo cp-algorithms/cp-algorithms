@@ -327,6 +327,11 @@ addEventListener("message", (e) => {
     paint();
     return;
   }
+  if (busy && e.data.shown === serial) {
+    // The rest of the formulas render in place.
+    frame.hidden = false;
+    return;
+  }
   if (e.data.fail === serial) {
     fail();
     return;
