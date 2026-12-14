@@ -111,8 +111,7 @@ def build():
     images = json.dumps(list(image_paths(src).items()))
     (ASSETS / "images.js").write_text(f"const articleImages = new Map({images});\n")
     samples = [(src / name).read_text() for name in
-               ("algebra/binary-exp.md", "graph/breadth-first-search.md", "graph/2SAT.md",
-                "algebra/continued-fractions.md")]
+               ("algebra/binary-exp.md", "algebra/continued-fractions.md")]
     # Render the starter from the actual textarea with the article extensions.
     page = (src / "preview.md").read_text()
     source = unescape(re.search(r"<textarea\b[^>]*>\n?(.*?)</textarea>", page, re.S)[1])

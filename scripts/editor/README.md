@@ -4,7 +4,7 @@ Open `/preview.html` to edit Markdown alongside the rendered article.
 Drafts are converted in the browser. The editor never falls back to the
 old Cloud Function.
 
-The site build renders the starter and the four example articles.
+The site build renders the starter and the two example articles.
 The reader can show any of them while Python loads in the background.
 The browser uses the prepared HTML only for an exact source match. The preview
 updates after a 450 ms typing pause. Press Ctrl+Enter or ⌘+Enter to update
@@ -13,7 +13,7 @@ in either direction. Turn it off to scroll independently. On small screens
 switch between **Markdown** and **Preview**. Copy your draft before leaving.
 
 The editor uses the article header, search and saved palette for the current
-site. A PR preview has its own palette. Try **Continued fractions (admonitions)**
+site. A PR preview has its own palette. Try **Continued fractions**
 to edit a definition and a collapsible example. The Markdown pane colors
 common Markdown, HTML tags and attributes, metadata keys, formulas and
 code tokens as you type. It falls back to plain text if the CSS Custom

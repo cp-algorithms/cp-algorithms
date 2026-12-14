@@ -142,7 +142,7 @@ def check(browser, root, path, width, interrupt=False):
             return render.apply(this, args);
         };
     }""")
-    page.select_option("#example", label="Continued fractions (admonitions)")
+    page.select_option("#example", label="Continued fractions")
     expect(frame.locator(".admonition.info").first).to_contain_text("Definition", timeout=25000)
     frame.locator("body").evaluate("() => delete performance.now")
     expect(frame.locator(".arithmatex:not(:has(mjx-container))")).to_have_count(0)
@@ -171,10 +171,7 @@ def check(browser, root, path, width, interrupt=False):
         check_source(source)
         page.set_viewport_size({"width": width, "height": 850})
 
-    page.select_option("#example", index=3)
-    graph = frame.locator('img[src$="/graph/2SAT.png"]')
-    expect(graph).to_have_attribute("alt", "Implication Graph of 2-SAT example")
-    assert graph.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+    graph = diagram
     page.locator("label[for=__palette_1]").click()
     expect(frame.locator("body")).to_have_attribute("data-md-color-scheme", "slate")
     page.emulate_media(media="print")
@@ -185,11 +182,14 @@ def check(browser, root, path, width, interrupt=False):
         expect(frame.locator("body")).to_have_attribute("data-md-color-scheme", scheme)
     page.emulate_media(media="screen")
     page.locator("label[for=__palette_0]").click()
+    # Draft the next cases in another example. Continued fractions is reopened unchanged below.
+    page.select_option("#example", index=1)
+    expect(frame.locator("h1")).to_have_text("Binary Exponentiation")
 
     page.get_by_role("button", name="Markdown", exact=True).click()
     long_formula = "$" + "x" * 4001 + "$"
     source.fill("# Second draft\n\n[link](other.md) ![plot](https://example.invalid/plot.png)\n\n"
-                "![icon](apple-touch-icon.png)\n\n"
+                "![icon](apple-touch-icon.png) ![graph](2SAT.png)\n\n"
                 "=== \"First\"\n    One\n\n=== \"Second\"\n    Two\n\n" + long_formula)
     source.press("Control+Enter")
     expect(frame.locator("h1")).to_have_text("Second draft", timeout=35000)
@@ -197,7 +197,8 @@ def check(browser, root, path, width, interrupt=False):
     before = requested.copy()
     expect(frame.locator("article a[href]")).to_have_count(0)
     expect(frame.locator("article img[alt=plot]")).to_have_js_property("naturalWidth", 50)
-    assert frame.locator("article img[alt=icon]").evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+    for alt in ["icon", "graph"]:
+        assert frame.locator(f"article img[alt={alt}]").evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
     assert "https://example.invalid/plot.png" in remote_images
     frame.get_by_role("tab", name="First").press("ArrowRight")
     expect(frame.get_by_role("tabpanel", name="Second")).to_be_visible()
@@ -279,11 +280,11 @@ def check(browser, root, path, width, interrupt=False):
     expect(printer).to_be_enabled()
     page.keyboard.press("Control+p")
     expect(frame.locator("body")).to_have_attribute("data-printed", "Latest edit")
-    page.select_option("#example", index=2)
-    expect(frame.get_by_role("tab").first).to_be_visible()
+    page.select_option("#example", label="Continued fractions")
+    expect(frame.locator("summary").first).to_be_visible()
     expect(printer).to_be_enabled()
-    frame.get_by_role("tab").first.press("Meta+p")
-    expect(frame.locator("body")).to_have_attribute("data-printed", "Breadth-first search")
+    frame.locator("summary").first.press("Meta+p")
+    expect(frame.locator("body")).to_have_attribute("data-printed", "Continued fractions")
     if width > 720:
         page.locator("#split").click()
         source.evaluate("el => el.scrollTop = el.scrollHeight")
