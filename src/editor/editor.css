@@ -85,6 +85,10 @@ textarea:focus-visible { outline: 2px solid var(--md-primary-fg-color); }
 #numbers ::highlight(keyword) { color: var(--md-code-hl-keyword-color); }
 #numbers ::highlight(literal) { color: var(--md-code-hl-string-color); }
 #numbers ::highlight(number) { color: var(--md-code-hl-number-color); }
+#numbers ::highlight(tag) { color: var(--md-code-hl-keyword-color); }
+#numbers ::highlight(attribute) { color: var(--md-code-hl-variable-color); }
+#numbers ::highlight(comment) { color: var(--md-code-hl-comment-color); }
+#numbers ::highlight(call) { color: var(--md-code-hl-function-color); }
 @media (forced-colors: none) {
   #source.highlighted:not(.composing) {
     background: transparent;

@@ -136,6 +136,14 @@ def check(browser, root, path, width, interrupt=False):
     expect(diagram).to_have_attribute("width", "500px")
     expect(diagram).to_have_js_property("naturalWidth", 50)
     assert any(url.endswith("/Stern-brocot-index.svg") for url in remote_images)
+    if page.evaluate("!!CSS.highlights"):
+        assert page.evaluate("""() => {
+            const words = name => Array.from(CSS.highlights.get(name),
+                r => r.startContainer.data.slice(r.startOffset, r.endOffset));
+            return words("tag").includes("<img") && words("attribute").includes("src")
+                && words("comment").some(text => text.startsWith("# check if a < b"))
+                && words("call").includes("less");
+        }""")
     frame.locator("details.example summary").first.click()
     expect(frame.locator("details.example[open]").first).to_be_visible()
     if width > 720:

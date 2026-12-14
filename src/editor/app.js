@@ -60,15 +60,44 @@ function position() {
   $("#position").textContent = "Ln " + v.split("\n").length + ", Col " + (v.length - v.lastIndexOf("\n"));
 }
 
-// Color common Markdown and code tokens in the existing line-number mirror.
-// Keep the textarea authoritative for input, selection, copying and undo.
-const prose = /\$\$[^$]+\$\$|\$[^$]+\$|`[^`]+`|\*\*[^*]+\*\*|!?\[[^\[\]]*\]\([^)]*\)/g;
-const code = /\/\/.*|"[^"]*"|'[^']*'|\b(?:int|long|bool|void|auto|const|return|if|else|for|while|break|continue|struct|class|true|false|def|in|range)\b|\b\d+\b/g;
+// Color text ranges without inserting spans that change where lines wrap.
+function tokens(patterns) {
+  const alternatives = Object.entries(patterns).map(([name, re]) => "(?<" + name + ">" + re.source + ")");
+  return new RegExp(alternatives.join("|"), "g");
+}
 
-// Ranges leave each line as a single text node. Inserting spans around
-// tokens can introduce line breaks that aren't present in the textarea.
+const prose = tokens({
+  comment: /<!--.*?(?:-->|$)/,
+  math: /\$\$[^$]+\$\$|\$[^$]+\$/,
+  literal: /`[^`]+`/,
+  tag: /<\/?[a-zA-Z][\w-]*(?:\s[^<>]*)?\/?>/,
+  heading: /\*\*[^*]+\*\*|!?\[[^\[\]]*\]\([^)]*\)/,
+  keyword: /^\s*(?:[-+*]|\d+[.)]|>)(?=\s)/,
+});
+const metadata = tokens({ attribute: /^[\w-]+(?=:)/, literal: /\[[^\]]*\]/ });
+const html = tokens({
+  literal: /"[^"]*"|'[^']*'/,
+  attribute: /\b[\w:-]+(?=\s*=)/,
+  tag: /<\/?[\w-]+|\/?>/,
+});
+const common = {
+  literal: /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/,
+  number: /\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?)\b/,
+  call: /\b[a-zA-Z_]\w*(?=\s*\()/,
+};
+const code = tokens({
+  comment: /\/\/.*|\/\*.*?(?:\*\/|$)/,
+  keyword: /\b(?:int|long|short|char|bool|double|float|void|auto|const|static|unsigned|return|if|else|for|while|do|break|continue|struct|class|true|false|template|typename|using|namespace|public|private|new|null|boolean|final|import)\b/,
+  ...common,
+});
+const python = tokens({
+  comment: /#.*/,
+  keyword: /\b(?:def|return|if|elif|else|for|while|break|continue|class|in|and|or|not|is|import|from|as|lambda|yield|True|False|None)\b/,
+  ...common,
+});
+
 if (CSS.highlights) {
-  for (const name of ["keyword", "number", "literal", "math", "heading"])
+  for (const name of ["keyword", "number", "literal", "math", "heading", "tag", "attribute", "comment", "call"])
     CSS.highlights.set(name, new Highlight());
 }
 
@@ -77,36 +106,53 @@ function clearTokens(line) {
   line.tokens = [];
 }
 
+function colorTokens(line, text, pattern, offset = 0) {
+  for (const { index, groups } of text.matchAll(pattern)) {
+    const name = Object.keys(groups).find(key => groups[key] !== undefined);
+    const word = groups[name], start = offset + index;
+    if (pattern === prose && name === "tag") {
+      colorTokens(line, word, html, start);
+      continue;
+    }
+    const range = new StaticRange({
+      startContainer: line.firstChild, startOffset: start,
+      endContainer: line.firstChild, endOffset: start + word.length,
+    });
+    const color = CSS.highlights.get(name);
+    color.add(range);
+    line.tokens.push([color, range]);
+  }
+}
+
 function highlight(line, text, block) {
-  const fence = text.trimStart().match(/^`{3,}|^~{3,}|^\$\$/)?.[0];
+  const trimmed = text.trim();
+  const fence = trimmed.match(/^`{3,}|^~{3,}|^\$\$/)?.[0];
   let next = block;
-  if (block === "$$") {
-    if (text.trimEnd().endsWith("$$")) next = "";
+  if (block === "---") {
+    if (trimmed === "---") next = "";
+  } else if (block === "$$") {
+    if (trimmed.endsWith("$$")) next = "";
   } else if (block) {
-    if (fence === block) next = "";
+    if (fence && trimmed === fence && block.startsWith(fence)) next = "";
   } else if (fence === "$$") {
-    if (!text.trimStart().slice(2).includes("$$")) next = "$$";
-  } else if (fence) next = fence;
+    if (!trimmed.slice(2).includes("$$")) next = "$$";
+  } else if (!line.previousElementSibling && trimmed === "---") next = "---";
+  else if (fence) {
+    // Include the language in the cache key so editing the fence recolors its body.
+    next = fence + (trimmed.slice(fence.length).match(/^[{.\s]*([\w+]+)/)?.[1] || "");
+  }
   if (line.textContent === text && line.dataset.block === block) return next;
   line.dataset.block = block;
   clearTokens(line);
   line.textContent = text;
   line.className = "";
-  if (block === "$$" || fence === "$$") line.className = "math";
-  else if (fence || (!block && /^\s*(?:#{1,6}|!!!|\?\?\?\+?|===)\s/.test(text))) line.className = "heading";
+  if (block === "$$" || (!block && fence === "$$")) line.className = "math";
+  else if (trimmed === "---" || fence || (!block && /^\s*(?:#{1,6}|!!!|\?\?\?\+?|===)\s/.test(text)))
+    line.className = "heading";
   else if (CSS.highlights) {
-    for (const { 0: word, index } of text.matchAll(block ? code : prose)) {
-      const name = block
-        ? (/^\d/.test(word) ? "number" : /^\w/.test(word) ? "keyword" : "literal")
-        : (word[0] === "$" ? "math" : word[0] === "`" ? "literal" : "heading");
-      const range = new StaticRange({
-        startContainer: line.firstChild, startOffset: index,
-        endContainer: line.firstChild, endOffset: index + word.length,
-      });
-      const color = CSS.highlights.get(name);
-      color.add(range);
-      line.tokens.push([color, range]);
-    }
+    if (block === "---") colorTokens(line, text, metadata);
+    else if (!block || block.endsWith("html")) colorTokens(line, text, prose);
+    else colorTokens(line, text, /(?:py|python)$/.test(block) ? python : code);
   }
   return next;
 }
@@ -167,8 +213,13 @@ function sync(fromSource) {
   const a = points[i - 1], b = points[i];
   const fraction = (top - a[axis]) / (b[axis] - a[axis]);
   const target = a[1 - axis] + fraction * (b[1 - axis] - a[1 - axis]);
-  if (fromSource) frame.contentWindow.postMessage({ scroll: target }, "*");
-  else {
+  if (fromSource) {
+    // A resize and a source scroll can request the same jump. A duplicate
+    // message may land after the reader has already scrolled back.
+    if (target === reader.top) return;
+    reader.top = target;
+    frame.contentWindow.postMessage({ scroll: target }, "*");
+  } else {
     input.scrollTop = target;
     ignoreTop = input.scrollTop;
   }

@@ -13,9 +13,10 @@ switch between **Markdown** and **Preview**. Copy your draft before leaving.
 The editor uses the article header, search and saved palette for the current
 site. A PR preview has its own palette. Try **Continued fractions (admonitions)**
 to edit a definition and a collapsible example. The Markdown pane colors
-common markup, formulas and code tokens as you type. It falls back to plain
-text if the CSS Custom Highlight API is unavailable or the line-number
-mirror and the textarea wrap to different heights.
+common Markdown, HTML tags and attributes, metadata keys, formulas and
+code tokens as you type. It falls back to plain text if the CSS Custom
+Highlight API is unavailable or the line-number mirror and the textarea
+wrap to different heights.
 The rendered code uses Pygments.
 
 ## Build and check
