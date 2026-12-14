@@ -3,6 +3,7 @@
 <html lang="en" class="no-js">
   <head>
     
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
@@ -26,9 +27,21 @@
       <link rel="icon" href="./favicon.ico">
       <meta name="generator" content="zensical-0.1.0">
     
+  
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'none';
+    script-src 'self'
+      'sha256-NtDSpqsbRHTCuvO0w09HWywQFB8wasC3z/ikU4KgRmk='
+      'sha256-xevo6hem5GXILZksoUXOLwtqNXL16XbWp2iz9ReKs5g='
+      'sha256-DrEMJJ29sL7vIloQzly+VUGMxKcBTMII+OfW7Y8AkG4='
+      'sha256-/8wPdzX9q0NNJXyA5lzsLojXFpkeaXVxhbfkUOQaWy8=';
+    style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:;
+    worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+  <meta name="robots" content="noindex" />
+
     
       
-        <title>Preview - Algorithms for Competitive Programming</title>
+        <title>Article Preview - Algorithms for Competitive Programming</title>
       
     
     
@@ -50,35 +63,17 @@
       
     
     
-      
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
-    
     
       <link rel="stylesheet" href="./stylesheets/extra.css">
     
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
-      
-  
-
-
-  
-  
-
-<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-7FLS2HCYHH"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-7FLS2HCYHH",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-7FLS2HCYHH",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
-  
-    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
-  
-
     
-    
+  
   
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+
+  <link rel="stylesheet" href="./editor/editor.css" />
 
   </head>
   
@@ -106,6 +101,7 @@
     </div>
     
     
+  
       <!-- Based on the Zensical header. Changes:
 - scroll to top when clicking the page title
 - go to the main page when clicking the site title
@@ -123,9 +119,9 @@
     }
   </script>
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="" title="Algorithms for Competitive Programming" class="md-header__button md-logo" aria-label="Algorithms for Competitive Programming" data-md-component="logo">
+    <a href="index.html" title="Algorithms for Competitive Programming" class="md-header__button md-logo" aria-label="Algorithms for Competitive Programming" data-md-component="logo">
       
-  <img src="./favicon.ico" alt="Algorithms for Competitive Programming">
+  <img src="./apple-touch-icon.png" alt="Algorithms for Competitive Programming">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -137,16 +133,16 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            <a href="" title="Algorithms for Competitive Programming" aria-label="Algorithms for Competitive Programming" data-md-component="logo">
+            <a href="index.html" title="Algorithms for Competitive Programming" aria-label="Algorithms for Competitive Programming" data-md-component="logo">
               Algorithms for Competitive Programming
             </a>
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
-            <a href="#" onclick="scrollToTop()">
+            <a href="#" >
               
-                Preview
+                Article Preview
               
             </a>
           </span>
@@ -201,7 +197,7 @@
     
     <div class="md-header__source">
       
-        <a href="https://github.com/cp-algorithms/cp-algorithms" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/cp-algorithms/cp-algorithms" title="Go to repository" class="md-source" >
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
@@ -233,6 +229,7 @@
   
 </header>
     
+
     <div class="md-container" data-md-component="container">
       
       
@@ -243,6 +240,7 @@
       <main class="md-main" data-md-component="main">
         <div class="md-main__inner md-grid">
           
+  
             
               
               <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
@@ -256,16 +254,16 @@
 
 <nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="" title="Algorithms for Competitive Programming" class="md-nav__button md-logo" aria-label="Algorithms for Competitive Programming" data-md-component="logo">
+    <a href="index.html" title="Algorithms for Competitive Programming" class="md-nav__button md-logo" aria-label="Algorithms for Competitive Programming" data-md-component="logo">
       
-  <img src="./favicon.ico" alt="Algorithms for Competitive Programming">
+  <img src="./apple-touch-icon.png" alt="Algorithms for Competitive Programming">
 
     </a>
     Algorithms for Competitive Programming
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/cp-algorithms/cp-algorithms" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/cp-algorithms/cp-algorithms" title="Go to repository" class="md-source" >
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
@@ -473,8 +471,6 @@
       
       
       
-      
-        
       
       
       <a href="preview.html" class="md-nav__link md-nav__link--active">
@@ -7655,86 +7651,29 @@
             
             
           
+
           
-            <div class="md-content" data-md-component="content">
-              
-              <article class="md-content__inner md-typeset">
-                <a id="__skip" tabindex="-1"></a>
-                
-                  <script type="text/javascript">
-window.onload = function() {
-	const newIssueURL = "https://github.com/cp-algorithms/cp-algorithms/issues/new";
-  const issueTitle = "Problem on article " + "Preview";
-	const issueBody = `
- **Article:** [`+ "Preview" + `](${window.location.href})
-
-**Problem:**
-<!--
-Describe the issue of this article in detail.
--->
-`;
-  var issue_a = document.getElementById("report_issue_a");
-  issue_a.href = `${newIssueURL}?` + `title=${encodeURIComponent(issueTitle)}&` + `body=${encodeURIComponent(issueBody)}`;
-}
-</script>
-
-<a href="https://github.com/cp-algorithms/cp-algorithms/edit/main/src/preview.md" title="Edit this page" class="md-content__button md-icon">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
-</a>
-<a id="report_issue_a" href="" title="Report a problem" class="md-content__button md-icon">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 14h-2V9h2m0 9h-2v-2h2M1 21h22L12 2z"/></svg>
-</a>
-<a href="https://github.com/cp-algorithms/cp-algorithms/commits/main/src/preview.md" title="Page authors" class="md-content__button md-icon">
-  <svg xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24" height="24px" viewBox="0 0 24 24" width="24px" fill="#000000"><g><rect fill="none" height="24" width="24"/></g><g><g><g><path d="M12,8.5c-0.91,0-2.75,0.46-2.75,1.38v4.62h1.5V19h2.5v-4.5h1.5V9.88C14.75,8.97,12.91,8.5,12,8.5z"/><path d="M12,2C6.47,2,2,6.47,2,12s4.47,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,20c-4.42,0-8-3.58-8-8s3.58-8,8-8s8,3.58,8,8 S16.42,20,12,20z"/><circle cx="12" cy="6.5" r="1.5"/></g></g></g></svg>
-</a>
-
-
-<!-- Dates of last and first commit -->
-<ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
-Last update: November 8, 2026&emsp;Created: October 9, 2021&emsp;
-<!-- Tags -->
-
-
-</ul>
-
-
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script type="text/javascript">
-  $(document).ready(function(){
-    $("#previewBtn").click(function(){
-      var markdown = $("#markdownInput").val();
-      var URL = "https://us-central1-cp-algorithms.cloudfunctions.net/convert-markdown-mkdocs";
-      var data = {"markdown": markdown};
-      var refresh_script = `<scr` + `ipt>MathJax.typeset();</scr` + `ipt>`;
-      $("#previewBtn").html("Loading...");
-      $.ajax({
-        url: URL,
-        contentType: "application/json",
-        method: 'POST',
-        data: JSON.stringify(data),
-        success: function(data) {
-          $("#previewArea").html(data + "\n" + refresh_script);
-          $("#previewBtn").html("Preview (Ctrl + Enter)");
-        },
-        error: function() {
-          $("#previewArea").html('The preview could not be loaded. Wait 1 minute and try again. If it still fails, <a href="https://github.com/cp-algorithms/cp-algorithms/issues">open an issue</a>.');
-          $("#previewBtn").html("Preview (Ctrl + Enter)");
-        }
-      });
-    });
-
-    $('form').keydown(function(event) {
-      if (event.ctrlKey && event.keyCode === 13) {
-        $("#previewBtn").click();
-      }
-    })
-  });
-</script>
-<h1 id="article-preview">Article Preview<a class="headerlink" href="#article-preview" title="Permanent link">&para;</a></h1>
-<p><a href="contrib.html">How to Contribute</a></p>
-<center>
-<form>
-  <textarea style="width:100%;height:300px;" id="markdownInput">
+  <div class="md-content" data-md-component="content" id="__skip" tabindex="-1">
+    <h1 class="md-visually-hidden">Article editor</h1>
+    <div class="toolbar">
+      <select id="example" aria-label="Choose a draft" disabled>
+        <option>Example article</option>
+        <option>Binary exponentiation</option>
+        <option>Continued fractions</option>
+        <option>Blank draft</option>
+      </select>
+      <label class="sync"><input type="checkbox" id="sync" checked /> Sync scroll</label>
+      <div class="modes" role="group" aria-label="Workspace layout">
+        <button data-mode="source">Markdown</button>
+        <button data-mode="split" id="split">Split</button>
+        <button data-mode="result" title="Preview (Ctrl+Enter)">Preview</button>
+      </div>
+    </div>
+    <div id="panes">
+      <section id="input" aria-label="Editor">
+        <label class="md-visually-hidden" for="source">Markdown</label>
+        <div id="numbers" aria-hidden="true"></div>
+        <textarea id="source" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" wrap="soft" placeholder="Write or paste Markdown here">
 # Example article
 
 $$a^2 + b^2 = c^2$$
@@ -7747,90 +7686,54 @@ int gcd (int a, int b) {
         return gcd (b, a % b);
 }
 ```</textarea>
-  <br/>
-  <br/>
-  <button type='button' class="md-button md-button--primary" id="previewBtn">Preview (Ctrl + Enter)</button>
-</form>
-</center>
-<hr/>
+      </section>
+      <section id="viewport" data-src="editor/reader.html" aria-label="Article preview"></section>
+    </div>
+    <footer>
+      <button id="about" class="md-icon" title="Editor help" aria-label="Editor help">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 18h2v-2h-2zm1-16A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-14a4 4 0 0 0-4 4h2a2 2 0 0 1 2-2 2 2 0 0 1 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 0 0-4-4"/></svg>
+      </button>
+      <span id="position"></span>
+      <button id="print-draft" class="md-icon" title="Print / Save as PDF" aria-label="Print / Save as PDF" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 3H6v4h12m1 5a1 1 0 0 1-1-1 1 1 0 0 1 1-1 1 1 0 0 1 1 1 1 1 0 0 1-1 1m-3 7H8v-5h8m3-6H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3"/></svg>
+      </button>
+      <span id="status" role="status"></span>
+      <button id="cancel" hidden>Cancel</button>
+      <button id="retry" hidden>Retry</button>
+    </footer>
+  </div>
+  <dialog class="md-typeset">
+    <h2>Article editor</h2>
+    <p>
+      <a href="contrib.html">How to Contribute</a>
+    </p>
+    <p>
+      The preview updates when you pause typing. Use Ctrl+Enter or ⌘+Enter for an immediate preview.
+      Switch between examples without losing edits. Copy your work before leaving or reloading.
+    </p>
+    <p>
+      Use the printer button or Ctrl+P / ⌘+P to print the preview or save it as a PDF.
+      Printing waits up to three seconds for images. Check that your diagrams are visible.
+      Collapsed blocks print expanded. Select the code tabs you want to include before printing.
+    </p>
+    <p>
+      Markdown is processed in this tab. Images load from the project or their HTTPS hosts.
+      Links are inactive. Use the built site to check inline SVG, templates and navigation.
+    </p>
+    <p>
+      Samples are from CP-Algorithms contributors under CC BY-SA 4.0. The renderer uses
+      <a href="https://github.com/pyodide/pyodide/tree/314.0.8">Pyodide</a>,
+      Python-Markdown, PyMdown Extensions, Pygments, DOMPurify and MathJax.
+    </p>
+    <form method="dialog"><button class="md-button md-button--primary">Close</button></form>
+  </dialog>
 
-<div id="previewArea">
-</div>
-<p><br/></p>
-
-<ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
-  <span class="contributors-text">Contributors:</span>
-  <ul class="contributors" data-bi-name="contributors"><li><a href="https://github.com/jakobkogler" title="jakobkogler" data-bi-name="contributorprofile" target="_blank">jakobkogler</a> (91.67%)</li><li><a href="https://github.com/adamant-pwn" title="adamant-pwn" data-bi-name="contributorprofile" target="_blank">adamant-pwn</a> (8.33%)</li></ul>
-</ul>
-                
-              </article>
-            </div>
-          
           
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
       </main>
       
-
-<footer class="md-footer">
-  <div class="md-footer-meta md-typeset">
-    <div class="md-footer-meta__inner md-grid">
-      <div class="md-footer-copyright">
-        
-          <div class="md-footer-copyright__highlight">
-            Text is available under the <a href="https://github.com/cp-algorithms/cp-algorithms/blob/main/LICENSE">Creative Commons Attribution Share Alike 4.0 International</a> License<br/>Copyright &copy; 2014 - 2025 by <a href="https://github.com/cp-algorithms/cp-algorithms/graphs/contributors">cp-algorithms contributors</a>
-          </div>
-        
-        
-          Made with
-          <a href="https://zensical.org/" target="_blank" rel="noopener">
-            Zensical
-          </a>
-        
-        
-      </div>
-      
-<div class="md-social">
-  
-    
-    
-    
-    
-      
-      
-    
-    <a href="https://github.com/cp-algorithms/cp-algorithms" target="_blank" rel="noopener" title="github.com" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
-    </a>
-  
-    
-    
-    
-    
-      
-      
-    
-    <a href="https://discord.gg/HZ5AecN3KX" target="_blank" rel="noopener" title="discord.gg" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M492.5 69.8c-.2-.3-.4-.6-.8-.7-38.1-17.5-78.4-30-119.7-37.1-.4-.1-.8 0-1.1.1s-.6.4-.8.8c-5.5 9.9-10.5 20.2-14.9 30.6-44.6-6.8-89.9-6.8-134.4 0-4.5-10.5-9.5-20.7-15.1-30.6-.2-.3-.5-.6-.8-.8s-.7-.2-1.1-.2C162.5 39 122.2 51.5 84.1 69c-.3.1-.6.4-.8.7C7.1 183.5-13.8 294.6-3.6 404.2c0 .3.1.5.2.8s.3.4.5.6c44.4 32.9 94 58 146.8 74.2.4.1.8.1 1.1 0s.7-.4.9-.7c11.3-15.4 21.4-31.8 30-48.8.1-.2.2-.5.2-.8s0-.5-.1-.8-.2-.5-.4-.6-.4-.3-.7-.4c-15.8-6.1-31.2-13.4-45.9-21.9-.3-.2-.5-.4-.7-.6s-.3-.6-.3-.9 0-.6.2-.9.3-.5.6-.7c3.1-2.3 6.2-4.7 9.1-7.1.3-.2.6-.4.9-.4s.7 0 1 .1c96.2 43.9 200.4 43.9 295.5 0 .3-.1.7-.2 1-.2s.7.2.9.4c2.9 2.4 6 4.9 9.1 7.2.2.2.4.4.6.7s.2.6.2.9-.1.6-.3.9-.4.5-.6.6c-14.7 8.6-30 15.9-45.9 21.8-.2.1-.5.2-.7.4s-.3.4-.4.7-.1.5-.1.8.1.5.2.8c8.8 17 18.8 33.3 30 48.8.2.3.6.6.9.7s.8.1 1.1 0c52.9-16.2 102.6-41.3 147.1-74.2.2-.2.4-.4.5-.6s.2-.5.2-.8c12.3-126.8-20.5-236.9-86.9-334.5zm-302 267.7c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.4 59.2-52.8 59.2m195.4 0c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.2 59.2-52.8 59.2"/></svg>
-    </a>
-  
-    
-    
-    
-    
-      
-      
-    
-    <a href="https://github.com/sponsors/cp-algorithms" target="_blank" rel="noopener" title="github.com" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M96 224a192 192 0 1 1 384 0 192 192 0 1 1-384 0m176-92v4c-28.8.3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L248 272c-11 0-20 9-20 20s9 20 20 20h24v4c0 11 9 20 20 20s20-9 20-20v-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5H320c11 0 20-9 20-20s-9-20-20-20h-8v-4c0-11-9-20-20-20s-20 9-20 20zM48 344v104c0 8.8 7.2 16 16 16h448c8.8 0 16-7.2 16-16V344c0-13.3 10.7-24 24-24s24 10.7 24 24v104c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V344c0-13.3 10.7-24 24-24s24 10.7 24 24"/></svg>
-    </a>
-  
-</div>
-    </div>
-  </div>
-</footer>
-
     </div>
     <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
       <div class="md-dialog__inner md-typeset"></div>
@@ -7847,18 +7750,11 @@ int gcd (int a, int b) {
       <script id="__config" type="application/json">{"annotate":null,"base":".","features":["toc.integrate","search.suggest","content.code.copy"],"redirect":null,"search":"./assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
+  
+  
       <script src="./assets/javascripts/bundle.d31f0ffa.min.js"></script>
-      
-        <script src="./javascript/config.js"></script>
-      
-        <script src="./javascript/sidebar-toggle.js"></script>
-      
-        <script src="./javascript/donation-banner.js"></script>
-      
-        <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-      
-        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
-      
-    
+  <script src="./javascript/sidebar-toggle.js"></script>
+  <script type="module" src="./editor/app.js"></script>
+
   </body>
 </html>

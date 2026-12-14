@@ -1,0 +1,66 @@
+/* The site theme supplies typography, highlighting and admonitions. */
+:root:has(body[data-md-color-scheme=slate]) { color-scheme: dark; }
+article {
+  width: 100%;
+  max-width: 790px;
+  margin: 0 auto;
+  padding: 28px clamp(18px,5vw,44px) 60px;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+article > :first-child { margin-top: 0; }
+.md-typeset a { cursor: default; }
+.codebox { position: relative; }
+.md-code__button:not(:empty) { width: auto; color: var(--md-typeset-a-color); }
+.md-code__button:not(:empty):after { display: none; }
+.md-typeset .codebox pre code { padding-right: 2rem; }
+button { color: var(--md-default-fg-color); cursor: pointer; }
+button:hover { color: var(--md-typeset-a-color); }
+.md-typeset .tabbed-labels { display: flex; gap: 16px; overflow-x: auto; }
+.tabbed-labels button { padding: 10px 5px; border-bottom: 3px solid transparent; }
+.tabbed-labels [aria-selected=true] { color: var(--md-typeset-a-color); border-color: currentColor; }
+.md-typeset .tabbed-block[role=tabpanel]:not([hidden]) { display: block; }
+.md-typeset .tabbed-block[hidden] { display: none; }
+.placeholder { padding: 4px 10px; background: var(--md-code-bg-color); font-size: 13px; }
+div.arithmatex, .md-typeset table { overflow-x: auto; }
+.md-typeset table { display: block; }
+mjx-container {
+  position: relative;
+  display: inline-block;
+  min-width: max-content;
+  line-height: 0;
+  vertical-align: baseline;
+}
+mjx-container[display=true] { display: block; text-align: center; margin: 1em 0; }
+mjx-assistive-mml {
+  /* The default static position adds a pixel beyond the end of inline math. */
+  top: 0!important;
+  left: 0!important;
+  position: absolute!important;
+  width: 1px!important;
+  height: 1px!important;
+  overflow: hidden!important;
+  clip-path: inset(50%);
+  user-select: none;
+}
+span.arithmatex:has(mjx-container) {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+
+@media print {
+  @page { margin: 15mm; }
+  :root, body, article { color-scheme: light !important; height: auto; overflow: visible; background: white; }
+  body[data-md-color-scheme] img { filter: none; mix-blend-mode: normal; }
+  .md-typeset table { display: table; overflow: visible; }
+  .md-typeset table:not([class]) :is(th, td) { min-width: 0; padding: .5em; overflow-wrap: anywhere; }
+  article { max-width: none; padding: 0; }
+  .md-code__nav, .tabbed-labels button[aria-selected=false] { display: none; }
+  .md-typeset .codebox pre code { padding-right: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  h1, h2, h3, h4, summary, .tabbed-labels { break-after: avoid; }
+  .arithmatex, figure { break-inside: avoid; }
+  mjx-container { min-width: 0; max-width: 100%; }
+  mjx-container > svg { max-width: 100%; height: auto; }
+}
