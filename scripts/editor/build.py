@@ -116,9 +116,14 @@ def build():
     # Render the starter from the actual textarea with the article extensions.
     page = (src / "preview.md").read_text()
     source = unescape(re.search(r"<textarea\b[^>]*>\n?(.*?)</textarea>", page, re.S)[1])
-    html = Markdown(extensions=list(settings), extension_configs=settings).convert(source)
+    def preview(text):
+        # Keep the article metadata in the editor, but out of the reader.
+        text = re.sub(r"\A---[ \t]*\n.*?\n---[ \t]*(?:\n|$)", "", text, flags=re.S, count=1)
+        return Markdown(extensions=list(settings), extension_configs=settings).convert(text)
+
     (ASSETS / "examples.json").write_text(json.dumps({
-        "examples": samples, "source": source, "html": html,
+        "examples": samples, "source": source, "html": preview(source),
+        "rendered": [preview(text) for text in samples],
     }))
 
 

@@ -28,6 +28,7 @@ def check(browser, root, path, width, interrupt=False):
     requested, unexpected = [], []
     remote_images = []
     retry = interrupt
+    held = []
     sample_ready = []
 
     def serve(route):
@@ -53,6 +54,9 @@ def check(browser, root, path, width, interrupt=False):
             interrupt = False
             sample_ready.append(page.locator("#status").get_attribute("data-kind"))
             route.abort()
+            return
+        if width < 720 and file.name == "pyodide.mjs":
+            held.append((route, file))
             return
         route.fulfill(path=file)
 
@@ -119,8 +123,7 @@ def check(browser, root, path, width, interrupt=False):
     expect(search).to_be_hidden()
 
     page.select_option("#example", index=1)
-    expect(frame.locator("h1")).to_have_text("Binary Exponentiation", timeout=35000)
-    assert "pyodide.asm.wasm" in requested
+    expect(frame.locator("h1")).to_have_text("Binary Exponentiation")
     if width > 720:
         check_source(source)
         assert source.evaluate("""el => el.value === Array.from(
@@ -143,6 +146,11 @@ def check(browser, root, path, width, interrupt=False):
     expect(frame.locator(".admonition.info").first).to_contain_text("Definition", timeout=25000)
     frame.locator("body").evaluate("() => delete performance.now")
     expect(frame.locator(".arithmatex:not(:has(mjx-container))")).to_have_count(0)
+    # Even the longest example should appear before Python is available.
+    if width < 720:
+        assert "pyodide.asm.wasm" not in requested
+        route, file = held.pop()
+        route.fulfill(path=file)
     diagram = frame.locator('img[src$="/Stern-brocot-index.svg"]')
     expect(diagram).to_have_attribute("width", "500px")
     expect(diagram).to_have_js_property("naturalWidth", 50)
@@ -179,13 +187,14 @@ def check(browser, root, path, width, interrupt=False):
     page.locator("label[for=__palette_0]").click()
 
     page.get_by_role("button", name="Markdown", exact=True).click()
-    before = requested.copy()
     long_formula = "$" + "x" * 4001 + "$"
     source.fill("# Second draft\n\n[link](other.md) ![plot](https://example.invalid/plot.png)\n\n"
                 "![icon](apple-touch-icon.png)\n\n"
                 "=== \"First\"\n    One\n\n=== \"Second\"\n    Two\n\n" + long_formula)
     source.press("Control+Enter")
-    expect(frame.locator("h1")).to_have_text("Second draft")
+    expect(frame.locator("h1")).to_have_text("Second draft", timeout=35000)
+    assert "pyodide.asm.wasm" in requested
+    before = requested.copy()
     expect(frame.locator("article a[href]")).to_have_count(0)
     expect(frame.locator("article img[alt=plot]")).to_have_js_property("naturalWidth", 50)
     assert frame.locator("article img[alt=icon]").evaluate("img => img.decode().then(() => img.naturalWidth > 0)")

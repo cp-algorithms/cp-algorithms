@@ -4,9 +4,9 @@ Open `/preview.html` to edit Markdown alongside the rendered article.
 Drafts are converted in the browser. The editor never falls back to the
 old Cloud Function.
 
-The site build renders the opening sample from the editor's textarea.
-The browser shows it only if the source matches, then loads the Python
-renderer in the background. Edits always use the live renderer. The preview
+The site build renders the starter and the four example articles.
+The reader can show any of them while Python loads in the background.
+The browser uses the prepared HTML only for an exact source match. The preview
 updates after a 450 ms typing pause. Press Ctrl+Enter or ⌘+Enter to update
 immediately. In split view, **Sync scroll** follows the corresponding section
 in either direction. Turn it off to scroll independently. On small screens

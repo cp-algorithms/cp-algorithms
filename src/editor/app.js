@@ -5,12 +5,14 @@ const input = $("#source"),
 const small = matchMedia("(max-width:720px)");
 // The editor also works with the built-in sample if extra examples are unavailable.
 const drafts = [input.value];
-const starter = fetch(new URL("runtime/examples.json", import.meta.url))
+const rendered = new Map();
+const samples = fetch(new URL("runtime/examples.json", import.meta.url))
   .then((response) => response.json())
-  .then(({ examples, source, html }) => {
+  .then(({ examples, source, html, rendered: previews = [] }) => {
     drafts.push(...examples, "");
+    rendered.set(source, html);
+    examples.forEach((text, i) => rendered.set(text, previews[i]));
     choice.disabled = false;
-    return { source, html };
   })
   .catch(() => {
     choice.hidden = true;
@@ -362,14 +364,14 @@ async function preview() {
     frame.src = viewport.dataset.src;
     viewport.append(frame);
   }
-  if (id === 1) {
-    const sample = await starter;
-    if (serial !== id) return;
-    if (sample?.source === text) {
-      pending = { id, html: sample.html };
-      paint();
-      return;
-    }
+  if (id === 1) await samples;
+  if (serial !== id) return;
+  // Selecting a sample must not wait for Python or overwrite an edited draft.
+  const html = rendered.get(text);
+  if (html) {
+    pending = { id, html };
+    paint();
+    return;
   }
   convert(id, text);
 }
