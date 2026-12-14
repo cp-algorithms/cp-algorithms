@@ -184,12 +184,14 @@ addEventListener("scroll", () => {
   ignoreTop = undefined;
 });
 
-// Typeset in document order. `state` carries the formula count across calls,
-// so a draft split into several calls renders exactly the same formulas.
+// Typeset in document order, stopping before the next wrapper once `stop`
+// formulas are done. Returns where to resume. `state` carries the count
+// across calls, so a split run renders exactly the same formulas.
 const FIRST = 50;
-async function typeset(blocks, id, state) {
+async function typeset(blocks, id, state, stop = Infinity) {
   // Yield between batches. A slow frame must not change which formulas render.
-  for (const block of blocks) {
+  for (const [i, block] of blocks.entries()) {
+    if (state.count >= stop) return i;
     if (state.count >= 1000) break;
     const formula = block.textContent.trim();
     // Adjacent display equations can share an arithmatex wrapper.
@@ -214,6 +216,7 @@ async function typeset(blocks, id, state) {
       block.textContent = formula;
     }
   }
+  return blocks.length;
 }
 
 addEventListener("message", async ({ source, origin, data }) => {
@@ -248,10 +251,10 @@ addEventListener("message", async ({ source, origin, data }) => {
     // A new article appears once its first formulas are ready, and the rest
     // render in place. An edit keeps the old view until everything is ready.
     const state = { count: 0 };
-    const first = data.keep ? blocks.length : FIRST;
+    let next = blocks.length;
     if (!reuse) {
       MathJax.texReset();
-      await typeset(blocks.slice(0, first), data.id, state);
+      next = await typeset(blocks, data.id, state, data.keep ? Infinity : FIRST);
     }
     if (active !== data.id) return;
     const y = data.keep ? scrollY : 0;
@@ -265,8 +268,8 @@ addEventListener("message", async ({ source, origin, data }) => {
     scrollTo(0, y);
     ignoreTop = scrollY;
     post({ shown: data.id });
-    if (first < blocks.length) {
-      await typeset(blocks.slice(first), data.id, state);
+    if (next < blocks.length) {
+      await typeset(blocks.slice(next), data.id, state);
       if (active !== data.id) return;
     }
     post({
