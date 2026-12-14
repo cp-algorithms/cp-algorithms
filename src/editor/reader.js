@@ -167,6 +167,37 @@ addEventListener("scroll", () => {
   ignoreTop = undefined;
 });
 
+async function typeset(blocks, id) {
+  MathJax.texReset();
+  // Yield between batches. A slow frame must not change which formulas render.
+  let count = 0;
+  for (const block of blocks) {
+    if (count >= 1000) break;
+    const formula = block.textContent.trim();
+    // Adjacent display equations can share an arithmatex wrapper.
+    const parts = MathJax.startup.document.inputJax[0].findMath([formula]);
+    const output = document.createDocumentFragment();
+    let end = 0;
+    try {
+      for (const part of parts) {
+        if (++count > 1000 || part.math.length > 4000) break;
+        if (count % 20 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+        if (active !== id) return;
+        const math = MathJax.tex2svg(part.math, { display: part.display });
+        if (math.querySelector("[data-mml-node=merror],a,image,foreignObject,[data-mjx-error]")) break;
+        output.append(formula.slice(end, part.start.n), math);
+        end = part.end.n;
+      }
+      if (end === formula.length && parts.length) {
+        block.tex = formula;
+        block.replaceChildren(output);
+      }
+    } catch {
+      block.textContent = formula;
+    }
+  }
+}
+
 addEventListener("message", async ({ source, origin, data }) => {
   if (self === parent || source !== parent || origin !== location.origin || !data || typeof data !== "object")
     return;
@@ -189,32 +220,22 @@ addEventListener("message", async ({ source, origin, data }) => {
   active = data.id;
   try {
     const doc = prepare(data.html);
-    MathJax.texReset();
-    // Yield between batches. A slow frame must not change which formulas render.
-    let count = 0;
-    for (const block of doc.querySelectorAll("span.arithmatex,div.arithmatex")) {
-      if (count >= 1000) break;
-      const formula = block.textContent.trim();
-      // Adjacent display equations can share an arithmatex wrapper.
-      const parts = MathJax.startup.document.inputJax[0].findMath([formula]);
-      const output = document.createDocumentFragment();
-      let end = 0;
-      try {
-        for (const part of parts) {
-          if (++count > 1000 || part.math.length > 4000) break;
-          if (count % 20 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
-          if (active !== data.id) return;
-          const math = MathJax.tex2svg(part.math, { display: part.display });
-          if (math.querySelector("[data-mml-node=merror],a,image,foreignObject,[data-mjx-error]")) break;
-          output.append(formula.slice(end, part.start.n), math);
-          end = part.end.n;
-        }
-        if (end === formula.length && parts.length) block.replaceChildren(output);
-      } catch {
-        block.textContent = formula;
-      }
-    }
+    // A macro in one formula can affect later ones. Reuse only a complete,
+    // unchanged sequence from the same draft, including the display modes.
+    const selector = "span.arithmatex,div.arithmatex";
+    const blocks = [...doc.querySelectorAll(selector)];
+    const old = article.querySelectorAll(selector);
+    const reuse = data.keep && old.length === blocks.length && blocks.every((block, i) =>
+      !block.childElementCount && block.tagName === old[i].tagName && block.textContent.trim() === old[i].tex);
+    if (!reuse) await typeset(blocks, data.id);
+    if (active !== data.id) return;
     const y = data.keep ? scrollY : 0;
+    if (reuse) {
+      blocks.forEach((block, i) => {
+        block.tex = old[i].tex;
+        block.replaceChildren(...old[i].childNodes);
+      });
+    }
     article.replaceChildren(doc);
     scrollTo(0, y);
     ignoreTop = scrollY;

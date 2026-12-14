@@ -86,6 +86,8 @@ Use the normal site build to check navigation, links, relative paths,
 inline SVG, redirects and macros.
 
 The editor limits drafts to 100,000 UTF-16 code units and 10,000 lines.
+On a prose edit it reuses the previous math only if every formula was
+typeset and their contents, order and display modes are unchanged.
 It stops the worker on cancellation or a 30-second timeout. The reader
 yields every 20 formulas and processes up to 1,000 per draft. It leaves
 longer expressions (over 4,000 characters) and any beyond the count limit

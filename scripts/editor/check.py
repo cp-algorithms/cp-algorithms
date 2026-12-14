@@ -192,6 +192,28 @@ def check(browser, root, path, width, interrupt=False):
     expect(status).to_contain_text("shown as TeX")
     expect(frame.locator(".arithmatex")).to_have_text(long_formula)
 
+    # A prose edit can reuse the rendered math. A changed definition must
+    # invalidate even later formulas whose own source did not change.
+    page.locator("[data-mode=source]").click()
+    math = r"$\newcommand{\term}{x}$ and $\term$"
+    source.fill("# Initial\n\n" + math)
+    source.press("Control+Enter")
+    expect(frame.locator("h1")).to_have_text("Initial")
+    symbols = frame.locator("mjx-container")
+    expect(symbols).to_have_count(2)
+    symbols.last.evaluate("node => window.previous = node")
+    page.locator("[data-mode=source]").click()
+    source.fill("# Prose edit\n\n" + math)
+    source.press("Control+Enter")
+    expect(frame.locator("h1")).to_have_text("Prose edit")
+    assert symbols.last.evaluate("node => node === window.previous")
+    page.locator("[data-mode=source]").click()
+    source.fill("# Math edit\n\n" + math.replace("{x}", "{y}"))
+    source.press("Control+Enter")
+    expect(frame.locator("h1")).to_have_text("Math edit")
+    assert symbols.last.evaluate("node => node !== window.previous")
+    expect(symbols.last.locator("mi")).to_have_text("y")
+
     # Cases from Ternary Search, Josephus and Continued Fractions.
     page.get_by_role("button", name="Markdown", exact=True).click()
     source.fill('---\ntags: [Translated]\n---\t\n\n# Example\n\n'
