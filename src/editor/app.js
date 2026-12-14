@@ -5,11 +5,12 @@ const input = $("#source"),
 const small = matchMedia("(max-width:720px)");
 // The editor also works with the built-in sample if extra examples are unavailable.
 const drafts = [input.value];
-fetch(new URL("runtime/examples.json", import.meta.url))
+const starter = fetch(new URL("runtime/examples.json", import.meta.url))
   .then((response) => response.json())
-  .then((examples) => {
+  .then(({ examples, source, html }) => {
     drafts.push(...examples, "");
     choice.disabled = false;
+    return { source, html };
   })
   .catch(() => {
     choice.hidden = true;
@@ -335,9 +336,11 @@ addEventListener("message", (e) => {
 
   const n = e.data.plain;
   state(n ? n + (n === 1 ? " formula" : " formulas") + " shown as TeX" : "Local draft · Copy before leaving", "ok");
+  // Warm Python and the code lexer only after the built-in sample is visible.
+  if (!worker) convert(serial, input.value);
 });
 
-function preview() {
+async function preview() {
   invalidate();
   const id = serial, text = input.value;
   if (!text.trim() || text.length > 100000 || text.split("\n").length > 10000) {
@@ -350,11 +353,38 @@ function preview() {
   timer = setTimeout(() => {
     if (serial === id) fail();
   }, 30000);
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "allow-scripts allow-modals");
+    frame.title = "Rendered article";
+    frame.hidden = true;
+    const viewport = $("#viewport");
+    frame.src = viewport.dataset.src;
+    viewport.append(frame);
+  }
+  if (id === 1) {
+    const sample = await starter;
+    if (serial !== id) return;
+    if (sample?.source === text) {
+      pending = { id, html: sample.html };
+      paint();
+      return;
+    }
+  }
+  convert(id, text);
+}
+
+function convert(id, text) {
   try {
     if (!worker) {
       worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
       worker.onerror = (e) => {
-        if (e.target === worker) fail();
+        if (e.target !== worker) return;
+        if (busy || serial === id) fail();
+        else {
+          worker.terminate();
+          worker = null;
+        }
       };
       worker.onmessage = ({ data }) => {
         if (data.id !== serial) return;
@@ -362,20 +392,12 @@ function preview() {
           fail();
           return;
         }
+        if (!busy) return;
         pending = data;
         paint();
       };
     }
     worker.postMessage({ id, text });
-    if (!frame) {
-      frame = document.createElement("iframe");
-      frame.setAttribute("sandbox", "allow-scripts allow-modals");
-      frame.title = "Rendered article";
-      frame.hidden = true;
-      const viewport = $("#viewport");
-      frame.src = viewport.dataset.src;
-      viewport.append(frame);
-    }
   } catch {
     fail();
   }

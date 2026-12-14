@@ -1,12 +1,15 @@
 """Prepare the browser editor runtime before running Zensical."""
 import hashlib
+from html import unescape
 import io
 import json
 from pathlib import Path
+import re
 import tarfile
 import urllib.request
 from urllib.parse import quote
 
+from markdown import Markdown
 from zensical.config import get_builtin_theme_dir, parse_config
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/editor/runtime"
@@ -33,6 +36,7 @@ def article_settings():
         path, = (Path(get_builtin_theme_dir()) / folder).glob(f"{name}.*.min.css")
         styles.append(f'@import url("../../{folder}/{path.name}");\n')
     (ASSETS / "theme.css").write_text("".join(styles))
+    return settings
 
 
 def image_paths(src):
@@ -71,7 +75,7 @@ def npm(package, version, digest, files):
 
 def build():
     ASSETS.mkdir(exist_ok=True)
-    article_settings()
+    settings = article_settings()
     npm("pyodide", "314.0.8", "9a52704e0ae5b07aaacb8e4fed9f1658e8024694a078695ea45ac79dee4cefcb",
         {name: name for name in ("pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm",
                                  "pyodide-lock.json", "python_stdlib.zip")})
@@ -109,7 +113,13 @@ def build():
     samples = [(src / name).read_text() for name in
                ("algebra/binary-exp.md", "graph/breadth-first-search.md", "graph/2SAT.md",
                 "algebra/continued-fractions.md")]
-    (ASSETS / "examples.json").write_text(json.dumps(samples))
+    # Render the starter from the actual textarea with the article extensions.
+    page = (src / "preview.md").read_text()
+    source = unescape(re.search(r"<textarea\b[^>]*>\n?(.*?)</textarea>", page, re.S)[1])
+    html = Markdown(extensions=list(settings), extension_configs=settings).convert(source)
+    (ASSETS / "examples.json").write_text(json.dumps({
+        "examples": samples, "source": source, "html": html,
+    }))
 
 
 if __name__ == "__main__":

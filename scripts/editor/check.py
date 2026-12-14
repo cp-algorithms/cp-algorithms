@@ -28,6 +28,7 @@ def check(browser, root, path, width, interrupt=False):
     requested, unexpected = [], []
     remote_images = []
     retry = interrupt
+    sample_ready = []
 
     def serve(route):
         nonlocal interrupt
@@ -50,6 +51,7 @@ def check(browser, root, path, width, interrupt=False):
             requested.append(file.name)
         if interrupt and file.name == "pyodide.mjs":
             interrupt = False
+            sample_ready.append(page.locator("#status").get_attribute("data-kind"))
             route.abort()
             return
         route.fulfill(path=file)
@@ -77,6 +79,8 @@ def check(browser, root, path, width, interrupt=False):
     status = page.locator("#status")
     if retry:
         expect(status).to_have_attribute("data-kind", "error", timeout=15000)
+        # The sample should already be visible before Python begins loading.
+        assert sample_ready == ["ok"], sample_ready
         expect(source).to_have_value(re.compile("Example article"))
         page.locator("#retry").click()
     expect(status).to_have_attribute("data-kind", "ok", timeout=35000)
@@ -105,7 +109,6 @@ def check(browser, root, path, width, interrupt=False):
     expect(frame.locator("body")).to_have_attribute("data-md-color-scheme", "slate")
     page.locator("label[for=__palette_0]").click()
     expect(frame.locator("body")).to_have_attribute("data-md-color-scheme", "cpalgo")
-    assert "pyodide.asm.wasm" in requested
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator(".md-search__button" if width > 720 else "label[for=__search]").click()
     search = page.get_by_role("combobox", name="Search", exact=True)
@@ -116,7 +119,8 @@ def check(browser, root, path, width, interrupt=False):
     expect(search).to_be_hidden()
 
     page.select_option("#example", index=1)
-    expect(frame.locator("h1")).to_have_text("Binary Exponentiation")
+    expect(frame.locator("h1")).to_have_text("Binary Exponentiation", timeout=35000)
+    assert "pyodide.asm.wasm" in requested
     if width > 720:
         check_source(source)
         assert source.evaluate("""el => el.value === Array.from(
