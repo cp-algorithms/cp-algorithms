@@ -164,11 +164,10 @@ addEventListener("message", async ({ source, origin, data }) => {
   try {
     const doc = prepare(data.html);
     MathJax.texReset();
-    // Bound the amount of work and yield between batches so Cancel stays responsive.
-    const deadline = performance.now() + 3500;
+    // Yield between batches. A slow frame must not change which formulas render.
     let count = 0;
     for (const block of doc.querySelectorAll("span.arithmatex,div.arithmatex")) {
-      if (count >= 1000 || performance.now() > deadline) break;
+      if (count >= 1000) break;
       const formula = block.textContent.trim();
       // Adjacent display equations can share an arithmatex wrapper.
       const parts = MathJax.startup.document.inputJax[0].findMath([formula]);
@@ -176,7 +175,7 @@ addEventListener("message", async ({ source, origin, data }) => {
       let end = 0;
       try {
         for (const part of parts) {
-          if (++count > 1000 || performance.now() > deadline || part.math.length > 4000) break;
+          if (++count > 1000 || part.math.length > 4000) break;
           if (count % 20 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
           if (active !== data.id) return;
           const math = MathJax.tex2svg(part.math, { display: part.display });

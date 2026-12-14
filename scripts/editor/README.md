@@ -74,6 +74,6 @@ redirects and macros.
 
 The editor limits drafts to 100,000 UTF-16 code units and 10,000 lines.
 It stops the worker on cancellation or a 30-second timeout. The reader
-checks its time budget between formulas. After 3.5 seconds or 1,000 formulas
-it leaves remaining expressions as TeX. A single synchronous formula
-can still run past that budget.
+yields every 20 formulas and processes up to 1,000 per draft. It leaves
+longer expressions (over 4,000 characters) and any beyond the count limit
+as TeX. A single synchronous formula can delay cancellation.

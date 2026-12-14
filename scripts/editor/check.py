@@ -109,8 +109,20 @@ def check(browser, root, path, width, interrupt=False):
     assert formulas.evaluate_all("""nodes => nodes.length > 0 && nodes.every(el =>
         el.scrollWidth <= el.clientWidth || el.clientWidth >= el.parentElement.clientWidth - 1)""")
 
+    # Simulate a slow first equation without adding a real delay to CI.
+    frame.locator("body").evaluate("""() => {
+        const render = MathJax.tex2svg;
+        MathJax.tex2svg = function (...args) {
+            MathJax.tex2svg = render;
+            const now = performance.now.bind(performance);
+            performance.now = () => now() + 4000;
+            return render.apply(this, args);
+        };
+    }""")
     page.select_option("#example", label="Continued fractions (admonitions)")
-    expect(frame.locator(".admonition.info").first).to_contain_text("Definition", timeout=15000)
+    expect(frame.locator(".admonition.info").first).to_contain_text("Definition", timeout=25000)
+    frame.locator("body").evaluate("() => delete performance.now")
+    expect(frame.locator(".arithmatex:not(:has(mjx-container))")).to_have_count(0)
     frame.locator("details.example summary").first.click()
     expect(frame.locator("details.example[open]").first).to_be_visible()
     if width > 720:
