@@ -23,7 +23,9 @@ The rendered code uses Pygments.
 
 Use the printer button or Ctrl+P / ⌘+P to open the browser's print dialog
 for the rendered draft. Choose **Save as PDF** there. The reader prints
-the selected tabs and expanded solutions. Printing requires `allow-modals`
+the selected tabs and expanded solutions with the light palette. The printer
+button waits up to three seconds for images. A slow image may be missing
+if you print before it loads. Printing requires `allow-modals`
 on the sandboxed reader, which also permits other browser dialogs. Keep
 draft scripts blocked and the reader on an opaque origin.
 

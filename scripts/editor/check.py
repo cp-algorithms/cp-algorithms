@@ -172,6 +172,9 @@ def check(browser, root, path, width, interrupt=False):
     page.emulate_media(media="print")
     expect(graph).to_have_css("filter", "none")
     expect(graph).to_have_css("mix-blend-mode", "normal")
+    for event, scheme in [("beforeprint", "cpalgo"), ("afterprint", "slate")]:
+        frame.locator("body").evaluate("(_, event) => dispatchEvent(new Event(event))", event)
+        expect(frame.locator("body")).to_have_attribute("data-md-color-scheme", scheme)
     page.emulate_media(media="screen")
     page.locator("label[for=__palette_0]").click()
 
@@ -213,6 +216,24 @@ def check(browser, root, path, width, interrupt=False):
     expect(frame.locator("h1")).to_have_text("Math edit")
     assert symbols.last.evaluate("node => node !== window.previous")
     expect(symbols.last.locator("mi")).to_have_text("y")
+
+    # A remote image that never decodes must not prevent printing the table.
+    frame.locator("body").evaluate("""() => {
+        const image = HTMLImageElement.prototype, decode = image.decode;
+        image.decode = () => {
+            image.decode = decode;
+            return new Promise(() => {});
+        };
+    }""")
+    page.locator("[data-mode=source]").click()
+    source.fill("# Table\n\n![plot](https://example.invalid/plot.png)\n\n"
+                + "| Heading " * 8 + "|\n" + "| --- " * 8 + "|\n" + "| Cell " * 8 + "|")
+    source.press("Control+Enter")
+    expect(frame.locator("th")).to_have_count(8)
+    expect(printer).to_be_enabled(timeout=6000)
+    page.emulate_media(media="print")
+    assert frame.locator("table").evaluate("t => t.getBoundingClientRect().right <= innerWidth")
+    page.emulate_media(media="screen")
 
     # Cases from Ternary Search, Josephus and Continued Fractions.
     page.get_by_role("button", name="Markdown", exact=True).click()

@@ -146,7 +146,14 @@ function addCopyButtons(doc) {
   }
 }
 
-let active, ignoreTop;
+let active, ignoreTop, dark = false;
+function palette(slate) {
+  document.body.dataset.mdColorScheme = slate ? "slate" : "cpalgo";
+  document.body.dataset.mdColorPrimary = slate ? "indigo" : "deep-purple";
+}
+addEventListener("beforeprint", () => palette(false));
+addEventListener("afterprint", () => palette(dark));
+
 addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") {
     event.preventDefault();
@@ -214,8 +221,8 @@ addEventListener("message", async ({ source, origin, data }) => {
     if (data.print === active) window.print();
     return;
   }
-  document.body.dataset.mdColorScheme = data.theme === "dark" ? "slate" : "cpalgo";
-  document.body.dataset.mdColorPrimary = data.theme === "dark" ? "indigo" : "deep-purple";
+  dark = data.theme === "dark";
+  palette(dark);
   if (!("html" in data)) return;
   active = data.id;
   try {
@@ -245,8 +252,14 @@ addEventListener("message", async ({ source, origin, data }) => {
         .length,
     });
     measure();
-    // Let editing continue while images load. A failed image still has its alt text.
-    await Promise.allSettled(Array.from(document.images, (image) => image.decode()));
+    // Give diagrams time to load without letting a remote image block printing.
+    const images = Array.from(document.images, (image) => image.decode());
+    if (images.length) {
+      await Promise.race([
+        Promise.allSettled(images),
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ]);
+    }
     if (active === data.id) post({ printable: data.id });
   } catch {
     post({ fail: data.id });

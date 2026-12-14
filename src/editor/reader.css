@@ -54,6 +54,8 @@ span.arithmatex:has(mjx-container) {
   @page { margin: 15mm; }
   :root, body, article { color-scheme: light !important; height: auto; overflow: visible; background: white; }
   body[data-md-color-scheme] img { filter: none; mix-blend-mode: normal; }
+  .md-typeset table { display: table; overflow: visible; }
+  .md-typeset table:not([class]) :is(th, td) { min-width: 0; padding: .5em; overflow-wrap: anywhere; }
   article { max-width: none; padding: 0; }
   .md-code__nav, .tabbed-labels button[aria-selected=false] { display: none; }
   .md-typeset .codebox pre code { padding-right: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
