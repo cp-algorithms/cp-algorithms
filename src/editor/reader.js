@@ -147,6 +147,13 @@ function addCopyButtons(doc) {
 }
 
 let active, ignoreTop;
+addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") {
+    event.preventDefault();
+    if (!event.repeat) post({ printShortcut: true });
+  }
+});
+
 function measure() {
   const max = document.documentElement.scrollHeight - innerHeight;
   const headings = [...article.querySelectorAll("h1,h2,h3,h4,h5,h6")].map(
@@ -170,6 +177,10 @@ addEventListener("message", async ({ source, origin, data }) => {
   }
   if (data.cancel) {
     active = null;
+    return;
+  }
+  if (data.print !== undefined) {
+    if (data.print === active) window.print();
     return;
   }
   document.body.dataset.mdColorScheme = data.theme === "dark" ? "slate" : "cpalgo";
@@ -213,6 +224,9 @@ addEventListener("message", async ({ source, origin, data }) => {
         .length,
     });
     measure();
+    // Let editing continue while images load. A failed image still has its alt text.
+    await Promise.allSettled(Array.from(document.images, (image) => image.decode()));
+    if (active === data.id) post({ printable: data.id });
   } catch {
     post({ fail: data.id });
   }

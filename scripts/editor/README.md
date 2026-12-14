@@ -19,6 +19,12 @@ Highlight API is unavailable or the line-number mirror and the textarea
 wrap to different heights.
 The rendered code uses Pygments.
 
+Use the printer button or Ctrl+P / ⌘+P to open the browser's print dialog
+for the rendered draft. Choose **Save as PDF** there. The reader prints
+the selected tabs and expanded solutions. Printing requires `allow-modals`
+on the sandboxed reader, which also permits other browser dialogs. Keep
+draft scripts blocked and the reader on an opaque origin.
+
 ## Build and check
 
 From the repository root, with Python 3.11 and Chrome or Chromium installed,

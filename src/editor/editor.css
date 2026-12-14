@@ -4,7 +4,8 @@ body .article-preview { margin: 0; flex-shrink: 0; }
 .md-container, .md-main, .md-main__inner, .md-content { min-height: 0; flex: 1; }
 .md-main__inner { max-width: none; margin: 0; }
 .md-content { display: flex; flex-direction: column; min-width: 0; }
-#about svg { width: .9rem; height: .9rem; }
+footer .md-icon svg { width: .9rem; height: .9rem; }
+footer button:disabled { opacity: .45; cursor: default; }
 .toolbar, .modes, footer { display: flex; align-items: center; }
 .toolbar {
   justify-content: space-between;

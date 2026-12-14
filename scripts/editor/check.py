@@ -84,10 +84,17 @@ def check(browser, root, path, width, interrupt=False):
     if width < 720:
         page.locator("[data-mode=result]").click()
     frame = page.frame_locator("iframe")
-    expect(page.locator("iframe")).to_have_attribute("sandbox", "allow-scripts")
+    expect(page.locator("iframe")).to_have_attribute("sandbox", "allow-scripts allow-modals")
     assert frame.locator("body").evaluate("() => self.origin === 'null' && location.origin === 'https://editor.test'")
     expect(frame.locator("mjx-container svg")).to_have_count(1)
     expect(frame.locator("pre code")).to_contain_text("return gcd")
+    # Check the actual print target without opening a system dialog in CI.
+    printer = page.get_by_role("button", name="Print / Save as PDF")
+    frame.locator("body").evaluate("""body => {
+        window.print = () => { body.dataset.printed = document.querySelector('h1').textContent; };
+    }""")
+    printer.click()
+    expect(frame.locator("body")).to_have_attribute("data-printed", "Example article")
     if page.evaluate("!!CSS.highlights"):
         assert page.evaluate("""() => {
             const [first] = CSS.highlights.get("keyword");
@@ -156,6 +163,13 @@ def check(browser, root, path, width, interrupt=False):
     graph = frame.locator('img[src$="/graph/2SAT.png"]')
     expect(graph).to_have_attribute("alt", "Implication Graph of 2-SAT example")
     assert graph.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+    page.locator("label[for=__palette_1]").click()
+    expect(frame.locator("body")).to_have_attribute("data-md-color-scheme", "slate")
+    page.emulate_media(media="print")
+    expect(graph).to_have_css("filter", "none")
+    expect(graph).to_have_css("mix-blend-mode", "normal")
+    page.emulate_media(media="screen")
+    page.locator("label[for=__palette_0]").click()
 
     page.get_by_role("button", name="Markdown", exact=True).click()
     before = requested.copy()
@@ -197,12 +211,19 @@ def check(browser, root, path, width, interrupt=False):
     page.locator("[data-mode=source]").click()
     source.fill("# First edit")
     source.fill("# Latest edit")
+    expect(printer).to_be_disabled()
     expect(status).to_have_attribute("data-kind", "ok")
     check_source(source)
     page.locator("[data-mode=result]").click()
     expect(frame.locator("h1")).to_have_text("Latest edit")
+    expect(printer).to_be_enabled()
+    page.keyboard.press("Control+p")
+    expect(frame.locator("body")).to_have_attribute("data-printed", "Latest edit")
     page.select_option("#example", index=2)
     expect(frame.get_by_role("tab").first).to_be_visible()
+    expect(printer).to_be_enabled()
+    frame.get_by_role("tab").first.press("Meta+p")
+    expect(frame.locator("body")).to_have_attribute("data-printed", "Breadth-first search")
     if width > 720:
         page.locator("#split").click()
         source.evaluate("el => el.scrollTop = el.scrollHeight")

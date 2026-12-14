@@ -49,3 +49,16 @@ span.arithmatex:has(mjx-container) {
   overflow-x: auto;
   vertical-align: middle;
 }
+
+@media print {
+  @page { margin: 15mm; }
+  :root, body, article { color-scheme: light !important; height: auto; overflow: visible; background: white; }
+  body[data-md-color-scheme] img { filter: none; mix-blend-mode: normal; }
+  article { max-width: none; padding: 0; }
+  .md-code__nav, .tabbed-labels button[aria-selected=false] { display: none; }
+  .md-typeset .codebox pre code { padding-right: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  h1, h2, h3, h4, summary, .tabbed-labels { break-after: avoid; }
+  .arithmatex, figure { break-inside: avoid; }
+  mjx-container { min-width: 0; max-width: 100%; }
+  mjx-container > svg { max-width: 100%; height: auto; }
+}

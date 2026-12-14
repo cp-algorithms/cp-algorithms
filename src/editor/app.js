@@ -49,6 +49,7 @@ resize();
 
 function state(label, kind = "") {
   busy = kind === "busy";
+  $("#print-draft").disabled = true;
   $("#cancel").hidden = !busy;
   $("#retry").hidden = kind !== "error" && kind !== "cancelled";
   statusBox.dataset.kind = kind;
@@ -256,6 +257,19 @@ function stop(label, kind) {
 $("#cancel").onclick = () => stop("Preview cancelled", "cancelled");
 $("#retry").onclick = preview;
 
+function printDraft() {
+  if ($("#print-draft").disabled) return;
+  if ($("#panes").dataset.mode === "source") layout("result");
+  frame.contentWindow.postMessage({ print: serial }, "*");
+}
+$("#print-draft").onclick = printDraft;
+addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") {
+    event.preventDefault();
+    if (!event.repeat) printDraft();
+  }
+});
+
 function fail() {
   stop("Preview failed. Your draft is still here.", "error");
 }
@@ -290,6 +304,11 @@ function paint() {
 
 addEventListener("message", (e) => {
   if (!frame || e.source !== frame.contentWindow || e.origin !== "null" || !e.data) return;
+  if (e.data.printShortcut) return printDraft();
+  if (e.data.printable === serial) {
+    $("#print-draft").disabled = false;
+    return;
+  }
   if (e.data.reader) {
     reader = e.data.reader;
     sync(true);
@@ -350,7 +369,7 @@ function preview() {
     worker.postMessage({ id, text });
     if (!frame) {
       frame = document.createElement("iframe");
-      frame.setAttribute("sandbox", "allow-scripts");
+      frame.setAttribute("sandbox", "allow-scripts allow-modals");
       frame.title = "Rendered article";
       frame.hidden = true;
       const viewport = $("#viewport");
