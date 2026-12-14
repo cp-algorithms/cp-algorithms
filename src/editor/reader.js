@@ -19,31 +19,46 @@ window.MathJax = {
 };
 
 const article = document.querySelector("article");
+// In PR previews the reader document and the static assets can have different roots.
+const assets = new URL("../", document.currentScript.src);
 const purify = window.DOMPurify;
 const allowed =
   "h1 h2 h3 h4 h5 h6 p span div b i u em strong sup sub s code pre blockquote a img ul ol li dl dt dd hr br table thead tbody tfoot tr th td summary details label kbd del mark ins samp var abbr figure figcaption center tt".split(
     " ",
   );
 
+// Some articles specify a pixel width in CSS. Keep the width without accepting draft styles.
+purify.addHook("beforeSanitizeAttributes", (node) => {
+  if (node.nodeName === "IMG" && /^\d+px$/.test(node.style.width))
+    node.setAttribute("width", node.style.width);
+});
+
 function prepare(html) {
   const doc = purify.sanitize(html, {
     RETURN_DOM_FRAGMENT: true,
     ALLOWED_TAGS: allowed,
-    ALLOWED_ATTR: ["class", "alt", "open", "colspan", "rowspan", "start"],
+    ALLOWED_ATTR: ["class", "alt", "src", "width", "height", "title", "open", "colspan", "rowspan", "start"],
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
   });
   for (const img of doc.querySelectorAll("img")) {
+    const src = img.getAttribute("src") || "";
+    if (/^https:\/\//i.test(src)) continue;
+    const path = articleImages.get(src.replace(/^(?:\.\.?\/|\/)/, ""));
+    if (path) {
+      img.src = new URL(path, assets).href;
+      continue;
+    }
     const note = document.createElement("span");
     note.className = "placeholder";
-    note.textContent = "Image · " + (img.alt || "hidden in this preview");
+    note.textContent = "Image unavailable · " + (img.alt || src || "missing source");
     img.replaceWith(note);
   }
   for (const a of doc.querySelectorAll("a")) {
     a.title = "Links are inactive in local previews";
   }
   for (const figure of doc.querySelectorAll("figure")) {
-    if (figure.querySelector(".placeholder") || [...figure.childNodes].some(
+    if (figure.querySelector("img, .placeholder") || [...figure.childNodes].some(
       (node) => node.nodeName !== "FIGCAPTION" && node.textContent.trim(),
     )) continue;
     const note = document.createElement("span");

@@ -26,19 +26,28 @@ def check_source(source):
 def check(browser, root, path, width, interrupt=False):
     context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
     requested, unexpected = [], []
+    remote_images = []
     retry = interrupt
 
     def serve(route):
         nonlocal interrupt
         request = route.request
         url = urlsplit(request.url)
+        # Exercise remote images offline. No request leaves the test browser.
+        if url.hostname in {"upload.wikimedia.org", "example.invalid"}:
+            assert request.resource_type == "image" and request.method == "GET"
+            assert url.scheme == "https" and "referer" not in request.headers
+            remote_images.append(request.url)
+            route.fulfill(content_type="image/svg+xml", body='<svg xmlns="http://www.w3.org/2000/svg" width="50" height="20"/>')
+            return
         file = (root / url.path.lstrip("/")).resolve()
         if (url.netloc != "editor.test" or request.method != "GET" or url.query
                 or not file.is_relative_to(root) or not file.is_file()):
             unexpected.append(request.url)
             route.abort()
             return
-        requested.append(file.name)
+        if request.resource_type != "image":
+            requested.append(file.name)
         if interrupt and file.name == "pyodide.mjs":
             interrupt = False
             route.abort()
@@ -123,6 +132,10 @@ def check(browser, root, path, width, interrupt=False):
     expect(frame.locator(".admonition.info").first).to_contain_text("Definition", timeout=25000)
     frame.locator("body").evaluate("() => delete performance.now")
     expect(frame.locator(".arithmatex:not(:has(mjx-container))")).to_have_count(0)
+    diagram = frame.locator('img[src$="/Stern-brocot-index.svg"]')
+    expect(diagram).to_have_attribute("width", "500px")
+    expect(diagram).to_have_js_property("naturalWidth", 50)
+    assert any(url.endswith("/Stern-brocot-index.svg") for url in remote_images)
     frame.locator("details.example summary").first.click()
     expect(frame.locator("details.example[open]").first).to_be_visible()
     if width > 720:
@@ -131,6 +144,11 @@ def check(browser, root, path, width, interrupt=False):
         check_source(source)
         page.set_viewport_size({"width": width, "height": 850})
 
+    page.select_option("#example", index=3)
+    graph = frame.locator('img[src$="/graph/2SAT.png"]')
+    expect(graph).to_have_attribute("alt", "Implication Graph of 2-SAT example")
+    assert graph.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+
     page.get_by_role("button", name="Markdown", exact=True).click()
     before = requested.copy()
     long_formula = "$" + "x" * 4001 + "$"
@@ -138,8 +156,9 @@ def check(browser, root, path, width, interrupt=False):
                 "=== \"First\"\n    One\n\n=== \"Second\"\n    Two\n\n" + long_formula)
     source.press("Control+Enter")
     expect(frame.locator("h1")).to_have_text("Second draft")
-    expect(frame.locator("article a[href], article img")).to_have_count(0)
-    expect(frame.locator(".placeholder")).to_contain_text("plot")
+    expect(frame.locator("article a[href]")).to_have_count(0)
+    expect(frame.locator("article img[alt=plot]")).to_have_js_property("naturalWidth", 50)
+    assert "https://example.invalid/plot.png" in remote_images
     frame.get_by_role("tab", name="First").press("ArrowRight")
     expect(frame.get_by_role("tabpanel", name="Second")).to_be_visible()
     expect(status).to_contain_text("shown as TeX")
@@ -163,6 +182,7 @@ def check(browser, root, path, width, interrupt=False):
     expect(frame.locator("mjx-container svg")).to_have_count(3)
     assert frame.locator("span.arithmatex").evaluate("el => el.clientWidth > 0 && el.scrollWidth > el.clientWidth")
     expect(frame.locator("figure figcaption")).to_have_text("Plot")
+    expect(frame.locator("figure .placeholder")).to_contain_text("plot.png")
     assert frame.locator("article").evaluate("el => el.getBoundingClientRect().right <= innerWidth")
     page.locator("[data-mode=source]").click()
     source.fill("# First edit")

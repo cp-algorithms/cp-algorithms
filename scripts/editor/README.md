@@ -42,7 +42,8 @@ updating Pyodide, check the Python version in `pyodide-lock.json` and update
 both license files. The Python wheels retain their license metadata.
 
 The browser test serves the built files at the root and under a simulated
-PR prefix. It rejects external requests and checks automatic rendering,
+PR prefix. It substitutes local fixtures for HTTPS images, rejects other
+external requests and checks automatic rendering,
 scrolling, tabs, failed downloads, retry and the long-formula fallback. Also try
 the longer examples in both themes, cancel during startup and preview again.
 When updating Zensical or the shared header, check the inline script hashes in
@@ -65,12 +66,15 @@ local controls for tabs and code copying. It uses Unicode emoji and
 MathJax SVG output. It skips heading permalinks and the table of contents.
 
 Treat draft HTML as untrusted. The reader uses DOMPurify, disables links and
-images, and converts supported formulas to SVG with MathJax. Keep the frame
-sandboxed without same-origin access. The editor sends the fragment to that
-frame only. It does not store drafts, send them to a server or evaluate
-template expressions.
-Use the normal site build to check navigation, links, images, inline SVG,
-redirects and macros.
+converts supported formulas to SVG with MathJax. Keep the frame sandboxed
+without same-origin access. Markdown conversion stays in the tab.
+
+HTTPS images load from their hosts with no referrer. Those hosts see the
+requested image URL and the visitor's IP address. For project images, use
+a path from `src/`, such as `graph/2SAT.png`. The build also indexes shorter
+paths like `2SAT.png` when they identify one file across topic directories.
+Use the normal site build to check navigation, links, relative paths,
+inline SVG, redirects and macros.
 
 The editor limits drafts to 100,000 UTF-16 code units and 10,000 lines.
 It stops the worker on cancellation or a 30-second timeout. The reader

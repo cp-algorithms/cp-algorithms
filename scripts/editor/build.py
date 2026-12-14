@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tarfile
 import urllib.request
+from urllib.parse import quote
 
 from zensical.config import get_builtin_theme_dir, parse_config
 
@@ -32,6 +33,24 @@ def article_settings():
         path, = (Path(get_builtin_theme_dir()) / folder).glob(f"{name}.*.min.css")
         styles.append(f'@import url("../../{folder}/{path.name}");\n')
     (ASSETS / "theme.css").write_text("".join(styles))
+
+
+def image_paths(src):
+    # Drafts have no filename. Resolve a short path only when it is unique
+    # across topic directories, and always support the full project path.
+    paths = {}
+    aliases = {}
+    for file in sorted(src.glob("*/**/*")):
+        path = file.relative_to(src)
+        if path.parts[0] in {"overrides", "editor"} or file.suffix.lower() not in {
+            ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif",
+        } or not file.is_file():
+            continue
+        name = path.as_posix()
+        short = path.relative_to(path.parts[0]).as_posix()
+        paths[name] = quote(name)
+        aliases[short] = None if short in aliases else paths[name]
+    return {key: value for key, value in aliases.items() if value} | paths
 
 
 def download(url, digest):
@@ -84,6 +103,8 @@ def build():
 
     # Read the actual examples as text, without embedding drafts in a script.
     src = ASSETS.parents[1]
+    images = json.dumps(list(image_paths(src).items()))
+    (ASSETS / "images.js").write_text(f"const articleImages = new Map({images});\n")
     samples = [(src / name).read_text() for name in
                ("algebra/binary-exp.md", "graph/breadth-first-search.md", "graph/2SAT.md",
                 "algebra/continued-fractions.md")]
