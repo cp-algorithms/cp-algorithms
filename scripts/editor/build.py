@@ -40,16 +40,17 @@ def image_paths(src):
     # across topic directories, and always support the full project path.
     paths = {}
     aliases = {}
-    for file in sorted(src.glob("*/**/*")):
+    for file in sorted(src.rglob("*")):
         path = file.relative_to(src)
         if path.parts[0] in {"overrides", "editor"} or file.suffix.lower() not in {
             ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif",
         } or not file.is_file():
             continue
         name = path.as_posix()
-        short = path.relative_to(path.parts[0]).as_posix()
         paths[name] = quote(name)
-        aliases[short] = None if short in aliases else paths[name]
+        if len(path.parts) > 1:
+            short = path.relative_to(path.parts[0]).as_posix()
+            aliases[short] = None if short in aliases else paths[name]
     return {key: value for key, value in aliases.items() if value} | paths
 
 

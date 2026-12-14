@@ -161,11 +161,13 @@ def check(browser, root, path, width, interrupt=False):
     before = requested.copy()
     long_formula = "$" + "x" * 4001 + "$"
     source.fill("# Second draft\n\n[link](other.md) ![plot](https://example.invalid/plot.png)\n\n"
+                "![icon](apple-touch-icon.png)\n\n"
                 "=== \"First\"\n    One\n\n=== \"Second\"\n    Two\n\n" + long_formula)
     source.press("Control+Enter")
     expect(frame.locator("h1")).to_have_text("Second draft")
     expect(frame.locator("article a[href]")).to_have_count(0)
     expect(frame.locator("article img[alt=plot]")).to_have_js_property("naturalWidth", 50)
+    assert frame.locator("article img[alt=icon]").evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
     assert "https://example.invalid/plot.png" in remote_images
     frame.get_by_role("tab", name="First").press("ArrowRight")
     expect(frame.get_by_role("tabpanel", name="Second")).to_be_visible()
