@@ -257,6 +257,10 @@ def check(browser, root, path, width, interrupt=False):
     expect(frame.locator("article")).not_to_contain_text("Translated")
     expect(frame.locator(".admonition.info .admonition-title")).to_have_text("Definition")
     expect(frame.locator(".admonition")).to_have_css("border-left-width", "4px")
+    # Printing shows collapsed blocks, then restores the reader's choice.
+    for event, count in [("beforeprint", 1), ("afterprint", 0)]:
+        frame.locator("body").evaluate("(_, event) => dispatchEvent(new Event(event))", event)
+        expect(frame.locator("details[open]")).to_have_count(count)
     frame.locator("summary").press("Enter")
     expect(frame.locator("details[open] p")).to_be_visible()
     expect(frame.locator("mjx-container svg")).to_have_count(3)

@@ -151,8 +151,18 @@ function palette(slate) {
   document.body.dataset.mdColorScheme = slate ? "slate" : "cpalgo";
   document.body.dataset.mdColorPrimary = slate ? "indigo" : "deep-purple";
 }
-addEventListener("beforeprint", () => palette(false));
-addEventListener("afterprint", () => palette(dark));
+// Print collapsed blocks expanded, then restore what the reader had open.
+let expanded = [];
+addEventListener("beforeprint", () => {
+  palette(false);
+  expanded = [...document.querySelectorAll("details:not([open])")];
+  for (const node of expanded) node.open = true;
+});
+addEventListener("afterprint", () => {
+  palette(dark);
+  for (const node of expanded) node.open = false;
+  expanded = [];
+});
 
 addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") {
