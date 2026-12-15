@@ -80,17 +80,21 @@ When $x = 1$, $(1 - x)^k$ looks a lot like $T$. However, the expression has an a
 
 ## Generalization for calculating number of elements in exactly $r$ sets {data-toc-label="Generalization for calculating number of elements in exactly r sets"}
 
-Inclusion-exclusion principle can be rewritten to calculate number of elements which are present in zero sets:
+Let $U$ be a finite universe with $A_1, \ldots, A_n \subseteq U$. All complements are relative to $U$. In the inner sum, $X$ ranges over all $m$-element subsets of the indices $\{1, \ldots, n\}$. For example, when $m=2$ and $X=\{1,3\}$, the corresponding term is $|A_1 \cap A_3|$.
+
+When $m=0$, the only choice is $X=\varnothing$. With no membership conditions to impose, the empty intersection is $U$, so this term contributes $|U|$.
+
+Inclusion-exclusion can then count the elements that belong to none of the input sets:
 
 $$\left|\bigcap_{i=1}^n \overline{A_i}\right|=\sum_{m=0}^n (-1)^m \sum_{|X|=m} \left|\bigcap_{i\in X} A_{i}\right|$$
 
-Consider its generalization to calculate number of elements which are present in exactly $r$ sets:
+To count elements that belong to exactly $r$ sets, let $B$ range over the $r$-element subsets of the same index set:
 
 $$\left|\bigcup_{|B|=r}\left[\bigcap_{i \in B} A_i \cap \bigcap_{j \not\in B} \overline{A_j}\right]\right|=\sum_{m=r}^n (-1)^{m-r}\dbinom{m}{r} \sum_{|X|=m} \left|\bigcap_{i \in X} A_{i}\right|$$
 
 To prove this formula, consider some particular $B$. Due to basic inclusion-exclusion principle we can say about it that:
 
-$$\left|\bigcap_{i \in B} A_i \cap \bigcap_{j \not \in B} \overline{A_j}\right|=\sum_{m=r}^{n} (-1)^{m-r} \sum_{\substack{|X|=m \newline B \subset X}}\left|\bigcap_{i\in X} A_{i}\right|$$
+$$\left|\bigcap_{i \in B} A_i \cap \bigcap_{j \not \in B} \overline{A_j}\right|=\sum_{m=r}^{n} (-1)^{m-r} \sum_{\substack{|X|=m \newline B \subseteq X}}\left|\bigcap_{i\in X} A_{i}\right|$$
 
 The sets on the left side do not intersect for different $B$, thus we can sum them up directly. Also one should note that any set $X$ will always have coefficient $(-1)^{m-r}$ if it occurs and it will occur for exactly $\dbinom{m}{r}$ sets $B$. 
 
