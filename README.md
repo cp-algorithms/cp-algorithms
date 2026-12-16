@@ -26,6 +26,7 @@ Compiled pages are published at [https://cp-algorithms.com/](https://cp-algorith
 
 ## Changelog
 
+- December, 2026: [Article Preview](https://cp-algorithms.com/preview.html) now renders Markdown in your browser as you type. You can scroll the source and preview together and save the preview as a PDF.
 - August, 2025: Overhaul of CP-Algorithms [donation system](https://github.com/sponsors/cp-algorithms). Please consider supporting us, so that we can grow!
 - August, 2025: Launched a [Discord server](https://discord.gg/HZ5AecN3KX)!
 - October, 2024: Welcome new maintainers: [jxu](https://github.com/jxu), [mhayter](https://github.com/mhayter) and [kostero](https://github.com/kostero)!

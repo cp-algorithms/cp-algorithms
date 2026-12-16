@@ -128,6 +128,7 @@ You can preview changes locally before pushing them to GitHub. To do this:
 
     ```console
     scripts/install-zensical.sh # requires pip
+    python3 scripts/editor/build.py # only if you need the browser editor
     zensical serve
     ```
 
