@@ -296,7 +296,7 @@ The **implicit key** of an element is its zero-based index in the sequence. An i
 
 We can recover an index as we descend. Start with an offset of zero at the root. At a node `t`, the offset counts all elements before its subtree, so its index is the offset plus `cnt(t->l)`. The left child inherits the same offset. The right child's subtree begins just after `t`, so its offset is the index of `t` plus one.
 
-Here are the new implementations of **Split** and **Merge**:
+These versions of `split` and `merge` maintain subtree sizes in an implicit treap without lazy updates. For range addition or reversal, use the [lazy propagation implementation](#lazy-propagation), which pushes pending updates before changing a node's children.
 
 ```cpp
 void merge (pitem & t, pitem l, pitem r) {
