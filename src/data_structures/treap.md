@@ -284,7 +284,7 @@ pitem build(int *x, int *y, int n) {
 
 ## Implicit Treaps
 
-Implicit treap is a simple modification of the regular treap which is a very powerful data structure. In fact, implicit treap can be considered as an array with the following procedures implemented (all in $O (\log N)$ in the online mode):
+An implicit treap represents a sequence of $N$ elements. With random priorities, it supports each of the following operations in expected $O(\log N)$ time:
 
 - Inserting an element in the array in any location
 - Removal of an arbitrary element
@@ -292,12 +292,9 @@ Implicit treap is a simple modification of the regular treap which is a very pow
 - Addition, painting on an arbitrary interval
 - Reversing elements on an arbitrary interval
 
-The idea is that the keys should be null-based **indices** of the elements in the array. But we will not store these values explicitly (otherwise, for example, inserting an element would cause changes of the key in $O (N)$ nodes of the tree).
+The **implicit key** of an element is its zero-based index in the sequence. An in-order traversal visits the elements in sequence order. If we stored these indices explicitly, inserting an element at the front would require changing every existing key.
 
-Note that the key of a node is the number of nodes less than it (such nodes can be present not only in its left subtree but also in left subtrees of its ancestors). 
-More specifically, the **implicit key** for some node T is the number of vertices $cnt (T \rightarrow L)$ in the left subtree of this node plus similar values $cnt (P \rightarrow L) + 1$ for each ancestor P of the node T, if T is in the right subtree of P.
-
-Now it's clear how to calculate the implicit key of current node quickly. Since in all operations we arrive to any node by descending in the tree, we can just accumulate this sum and pass it to the function. If we go to the left subtree, the accumulated sum does not change, if we go to the right subtree it increases by $cnt (T \rightarrow L) +1$.
+We can recover an index as we descend. Start with an offset of zero at the root. At a node `t`, the offset counts all elements before its subtree, so its index is the offset plus `cnt(t->l)`. The left child inherits the same offset. The right child's subtree begins just after `t`, so its offset is the index of `t` plus one.
 
 Here are the new implementations of **Split** and **Merge**:
 
@@ -329,87 +326,157 @@ In the implementation above, after the call of $split(T, T_1, T_2, k)$, the tree
 Now let's consider the implementation of various operations on implicit treaps:
 
 - **Insert element**.  
-  Suppose we need to insert an element at position $pos$. We divide the treap into two parts, which correspond to arrays $[0..pos-1]$ and $[pos..sz]$; to do this we call $split(T, T_1, T_2, pos)$. Then we can combine tree $T_1$ with the new vertex by calling $merge(T_1, T_1, \text{new item})$ (it is easy to see that all preconditions are met). Finally, we combine trees $T_1$ and $T_2$ back into $T$ by calling $merge(T, T_1, T_2)$.
+  To insert at position $pos$, where $0 \leq pos \leq N$, split off the first $pos$ elements. Merge this prefix with the new node, then merge the result with the remaining suffix.
 - **Delete element**.  
- This operation is even easier: find the element to be deleted $T$, perform merge of its children $L$ and $R$, and replace the element $T$ with the result of merge. In fact, element deletion in the implicit treap is exactly the same as in the regular treap.
+ To delete the element at position $pos$, where $0 \leq pos < N$, split off the first $pos$ elements, then split one element from the remainder. Delete the isolated node and merge the prefix and suffix.
 - Find **sum / minimum**, etc. on the interval.  
  First, create an additional field $F$ in the `item` structure to store the value of the target function for this node's subtree. This field is easy to maintain similarly to maintaining sizes of subtrees: create a function which calculates this value for a node based on values for its children and add calls of this function in the end of all functions which modify the tree.  
  Second, we need to know how to process a query for an arbitrary interval $[A; B]$.  
- To get a part of tree which corresponds to the interval $[A; B]$, we need to call $split(T, T_2, T_3, B+1)$, and then $split(T_2, T_1, T_2, A)$: after this $T_2$ will consist of all the elements in the interval $[A; B]$, and only of them. Therefore, the response to the query will be stored in the field $F$ of the root of $T_2$. After the query is answered, the tree has to be restored by calling $merge(T, T_1, T_2)$ and $merge(T, T, T_3)$.
+ We split off the first $A$ elements, then split off the next $B-A+1$ elements from the remainder. The second split isolates the interval $[A; B]$ in a single subtree. We read $F$ at its root and merge the three parts back in their original order.
 - **Addition / painting** on the interval.  
- We act similarly to the previous paragraph, but instead of the field F we will store a field `add` which will contain the added value for the subtree (or the value to which the subtree is painted). Before performing any operation we have to "push" this value correctly - i.e. change $T \rightarrow L \rightarrow add$ and $T \rightarrow R \rightarrow add$, and to clean up `add` in the parent node. This way after any changes to the tree the information will not be lost.
+ We isolate the interval in the same way and use lazy propagation to update its elements, as described below.
 - **Reverse** on the interval.  
  This is again similar to the previous operation: we have to add boolean flag `rev` and toggle it whenever the subtree of the current node has to be reversed. "Pushing" this value is a bit complicated - we swap children of this node and toggle this flag for them.
 
-Here is an example implementation of the implicit treap with reverse on the interval. For each node we store field called `value` which is the actual value of the array element at current position. We also provide implementation of the function `output()`, which outputs an array that corresponds to the current state of the implicit treap.
+### Lazy propagation
 
-```cpp
+Suppose we want to add a number $d$ to every element of an interval $[l, r]$ and query the minimum on any interval. We use zero-based, inclusive endpoints $0 \leq l \leq r < N$. Two splits isolate the interval, but updating its elements one at a time would take $O(r-l+1)$ time.
+
+Consider a subtree representing $[5,2,4]$ with root value $2$. Adding $3$ gives $[8,5,7]$. We already know the new minimum is $2+3=5$, so we can record it at the root and postpone updating the children. This is the same idea as [lazy propagation in a segment tree](segment_tree.md#range-updates-lazy-propagation).
+
+Each node stores its element value (`value`), its subtree minimum (`mn`), and the addition still owed to its children (`add`). To add $d$ to a subtree, we increase all three fields at its root by $d$. Both `value` and `mn` then include the update. When we call `push`, we apply the pending addition to each child in the same way and clear `add` at the parent.
+
+A treap node can gain or lose children. If we now append $7$, the result must be $[8,5,7,7]$. A pending addition passed to the new element would incorrectly change it to $10$.
+During `split` and `merge`, we push before changing a node's children so the update reaches exactly the elements it was meant for. On the way back up, `upd` recomputes the size and takes the minimum of the node's value and its children's minima. Those minima already include any updates still pending at the children.
+
+We can also support interval reversal with the `rev` flag. Reversal changes the order of the elements and preserves their minimum. Addition and reversal can be pushed in either order since they commute.
+For interval assignment, the same principle applies, but a new pending assignment replaces the previous assignment instead of accumulating with it.
+
+The following implementation supports addition, minimum queries and reversal on intervals. Each operation performs two splits, a constant-time update or query of the isolated subtree, and two merges. Each split or merge takes expected $O(\log N)$ time with random priorities, so the interval operations have the same expected complexity. The tree uses $O(N)$ memory.
+
+As in the earlier `split`, $k$ is the number of elements to keep on the left. The parameter `offset` counts the elements preceding the current subtree. We use a separate field, `add`, for the pending value update.
+
+We construct each node with its element value and an independently generated random priority (for example, using `mt19937_64`). We use `long long` for values and assume that all element values and accumulated additions fit in this type. Subtree sizes and indices must fit in `int`. The minimum of an empty subtree is represented by `LLONG_MAX`.
+
+```{.cpp file=implicit_treap}
 typedef struct item * pitem;
 struct item {
-	int prior, value, cnt;
-	bool rev;
-	pitem l, r;
+    uint64_t prior;
+    long long value, mn, add = 0;
+    int cnt = 1;
+    bool rev = false;
+    pitem l = nullptr, r = nullptr;
+
+    item(long long value, uint64_t prior) : prior(prior), value(value), mn(value) {}
 };
 
-int cnt (pitem it) {
-	return it ? it->cnt : 0;
+int cnt(pitem t) {
+    return t ? t->cnt : 0;
 }
 
-void upd_cnt (pitem it) {
-	if (it)
-		it->cnt = cnt(it->l) + cnt(it->r) + 1;
+long long minimum(pitem t) {
+    return t ? t->mn : LLONG_MAX;
 }
 
-void push (pitem it) {
-	if (it && it->rev) {
-		it->rev = false;
-		swap (it->l, it->r);
-		if (it->l)  it->l->rev ^= true;
-		if (it->r)  it->r->rev ^= true;
-	}
+void upd(pitem t) {
+    t->cnt = 1 + cnt(t->l) + cnt(t->r);
+    t->mn = min(t->value, min(minimum(t->l), minimum(t->r)));
 }
 
-void merge (pitem & t, pitem l, pitem r) {
-	push (l);
-	push (r);
-	if (!l || !r)
-		t = l ? l : r;
-	else if (l->prior > r->prior)
-		merge (l->r, l->r, r),  t = l;
-	else
-		merge (r->l, l, r->l),  t = r;
-	upd_cnt (t);
+void apply_add(pitem t, long long d) {
+    if (!t) return;
+    t->value += d;
+    t->mn += d;
+    t->add += d;
 }
 
-void split (pitem t, pitem & l, pitem & r, int key, int add = 0) {
-	if (!t)
-		return void( l = r = 0 );
-	push (t);
-	int cur_key = add + cnt(t->l);
-	if (key <= cur_key)
-		split (t->l, l, t->l, key, add),  r = t;
-	else
-		split (t->r, t->r, r, key, add + 1 + cnt(t->l)),  l = t;
-	upd_cnt (t);
+void push(pitem t) {
+    if (t->rev) {
+        swap(t->l, t->r);
+        if (t->l) t->l->rev ^= true;
+        if (t->r) t->r->rev ^= true;
+        t->rev = false;
+    }
+    if (t->add != 0) {
+        apply_add(t->l, t->add);
+        apply_add(t->r, t->add);
+        t->add = 0;
+    }
 }
 
-void reverse (pitem t, int l, int r) {
-	pitem t1, t2, t3;
-	split (t, t1, t2, l);
-	split (t2, t2, t3, r-l+1);
-	t2->rev ^= true;
-	merge (t, t1, t2);
-	merge (t, t, t3);
+void merge(pitem &t, pitem l, pitem r) {
+    if (!l || !r) {
+        t = l ? l : r;
+        return;
+    }
+    if (l->prior > r->prior) {
+        push(l);
+        merge(l->r, l->r, r);
+        t = l;
+    } else {
+        push(r);
+        merge(r->l, l, r->l);
+        t = r;
+    }
+    upd(t);
 }
 
-void output (pitem t) {
-	if (!t)  return;
-	push (t);
-	output (t->l);
-	printf ("%d ", t->value);
-	output (t->r);
+void split(pitem t, pitem &l, pitem &r, int k, int offset = 0) {
+    if (!t) {
+        l = r = nullptr;
+        return;
+    }
+    push(t);
+    int index = offset + cnt(t->l);
+    if (k <= index) {
+        split(t->l, l, t->l, k, offset);
+        r = t;
+    } else {
+        split(t->r, t->r, r, k, index + 1);
+        l = t;
+    }
+    upd(t);
+}
+
+void range_add(pitem &t, int l, int r, long long d) {
+    pitem t1, t2, t3;
+    split(t, t1, t2, l);
+    split(t2, t2, t3, r - l + 1);
+    apply_add(t2, d);
+    merge(t, t1, t2);
+    merge(t, t, t3);
+}
+
+long long range_min(pitem &t, int l, int r) {
+    pitem t1, t2, t3;
+    split(t, t1, t2, l);
+    split(t2, t2, t3, r - l + 1);
+    long long ans = t2->mn;
+    merge(t, t1, t2);
+    merge(t, t, t3);
+    return ans;
+}
+
+void reverse(pitem &t, int l, int r) {
+    pitem t1, t2, t3;
+    split(t, t1, t2, l);
+    split(t2, t2, t3, r - l + 1);
+    t2->rev ^= true;
+    merge(t, t1, t2);
+    merge(t, t, t3);
+}
+
+void output(pitem t) {
+    if (!t) return;
+    push(t);
+    output(t->l);
+    printf("%lld ", t->value);
+    output(t->r);
 }
 ```
+
+The editorial for [TLX - Mencari Pekerjaan](https://tlx.toki.id/problems/find-it-2024-cp-final/F) uses a treap to represent a queue of active jobs. While the queue stays the same, each full turn reduces every remaining duration by one, so we can process several turns with one addition. If no new job arrives, the first job in queue order with minimum remaining duration finishes first.
+To find that job, push at the current node. If the left child has the same minimum as the current subtree, descend left. Otherwise, return the current node if its value is the minimum, or descend right. This search follows one path and takes expected $O(\log N)$ time.
 
 ## Literature
 
@@ -429,6 +496,7 @@ void output (pitem t) {
 * [SPOJ - TWIST](http://www.spoj.com/problems/TWIST/)
 * [SPOJ - KOILINE](http://www.spoj.com/problems/KOILINE/)
 * [CodeChef - The Prestige](https://www.codechef.com/problems/PRESTIGE)
+* [TLX - Mencari Pekerjaan](https://tlx.toki.id/problems/find-it-2024-cp-final/F)
 * [Codeforces - T-Shirts](https://codeforces.com/contest/702/problem/F)
 * [Codeforces - Wizards and Roads](https://codeforces.com/problemset/problem/167/D)
 * [Codeforces - Yaroslav and Points](https://codeforces.com/contest/295/problem/E)
