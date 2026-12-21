@@ -29,11 +29,11 @@ See some problems below.
 ## Implementation
 
 This implementation is for the [dynamic connectivity](https://en.wikipedia.org/wiki/Dynamic_connectivity) problem.
-For a graph with vertices $0, \ldots, n-1$ and $T > 0$ time steps, we build a `QueryTree(T, n)`.
+For a graph with $V$ vertices numbered from $0$ to $V-1$ and $Q > 0$ time steps, we build a `QueryTree(Q, V)`.
 Its `solve()` method returns the number of connected components at each step.
-Use `add_query(query(u, v), l, r)` for each interval when edge $(u, v)$ is active, including both endpoints ($0 \leq l \leq r < T$).
+Use `add_query(query(u, v), l, r)` for each interval when edge $(u, v)$ is active, including both endpoints ($0 \leq l \leq r < Q$).
 
-For example, take $n = 3$ and $T = 2$.
+For example, take $V = 3$ and $Q = 2$.
 Let edge $(0, 1)$ be active at both times and edges $(1, 2)$ and $(0, 2)$ only at time $0$.
 At the root of the segment tree we merge vertices $0$ and $1$.
 In the left child, the first edge connects vertex $2$ and the second closes a cycle.
@@ -43,7 +43,7 @@ The component counts are $1$ and $2$.
 When we enter a node, we save the size of the [DSU](disjoint_set_union.md) stack `op` as a checkpoint.
 Only successful merges push a record.
 On leaving the node, we roll back to the saved size, preserving all merges made by its ancestors.
-We use union by rank without path compression so that `find_set` takes $O(\log n)$ time and makes no changes to undo.
+We use union by rank without path compression so that `find_set` takes $O(\log V)$ time and makes no changes to undo.
 
 ```{.cpp file=dynamic-conn}
 struct dsu_save {
@@ -117,8 +117,8 @@ struct QueryTree {
 
     QueryTree() {}
 
-    QueryTree(int _T, int n) : T(_T) {
-        dsu = dsu_with_rollbacks(n);
+    QueryTree(int Q, int V) : T(Q) {
+        dsu = dsu_with_rollbacks(V);
         t.resize(4 * T + 4);
     }
 
