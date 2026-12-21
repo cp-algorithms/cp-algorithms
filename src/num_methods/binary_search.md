@@ -101,10 +101,10 @@ while (r - l > 1) {
 ```
 ### Search on a discrete strictly convex function
 
-Another useful use case of binary search is finding the (global) minimum of a discrete strictly convex function.
+Another useful use case of binary search is finding the global minimum of a discrete strictly convex function.
 
 <center>
-<img src="https://i.postimg.cc/15DTdyxH/desmos-graph.png" width="300px">
+<img src="discrete-strictly-convex-function.png" width="300px">
 <br>
 <i>An example of a discrete strictly convex function</i>
 <br>
@@ -138,7 +138,7 @@ int binary_search_convex(const vector<int>& v) {
 
 ```
 
-This approach can be similarly used for finding the (global) maximum of a discrete strictly concave function.
+This approach can be similarly used for finding the global maximum of a discrete strictly concave function.
 
 ### Binary search on the answer
 
