@@ -13,9 +13,21 @@ convex polygon that contains all the given points.
 
 We will see the **Graham's scan** algorithm published in 1972 by Graham, and
 also the **Monotone chain** algorithm published in 1979 by Andrew. Both
-are $\mathcal{O}(N \log N)$, and are asymptotically optimal (as it is proven that there
-is no algorithm asymptotically better), with the exception of a few problems where
-parallel or online processing is involved.
+run in $\mathcal{O}(N \log N)$ time.
+
+This is optimal in the worst case when the running time is measured only in $N$.
+Take the points $(x_i, x_i^2)$ for distinct numbers $x_i$. They all lie on a parabola, so every point is a vertex of the hull,
+and listing the hull counter-clockwise, starting from the leftmost point, sorts the numbers $x_i$ in increasing order.
+Sorting $N$ numbers needs $\Omega(N \log N)$ operations in the algebraic decision tree model
+(M. Ben-Or 1983 "Lower bounds for algebraic computation trees"), which covers the comparisons and orientation tests used here.
+So no convex hull algorithm in this model is asymptotically faster.
+
+If the hull has only $h$ vertices, the bound can be improved. The Kirkpatrick–Seidel algorithm
+(D. Kirkpatrick, R. Seidel 1986 "The ultimate planar convex hull algorithm?") and Chan's algorithm
+(T. Chan 1996 "Optimal output-sensitive convex hull algorithms in two and three dimensions")
+run in $\mathcal{O}(N \log h)$ time. Kirkpatrick and Seidel also proved that no algebraic decision tree of fixed degree is asymptotically faster
+in terms of both $N$ and $h$. We do not cover these algorithms here: they are more complex,
+and when $h$ is close to $N$ they give no gain.
 
 ## Graham's scan Algorithm
 The algorithm first finds the bottom-most point $P_0$. If there are multiple points
