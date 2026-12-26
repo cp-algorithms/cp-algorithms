@@ -70,8 +70,10 @@ The algorithm we discuss will perform $\lceil \log n \rceil + 1$ iterations.
 In the $k$-th iteration ($k = 0 \dots \lceil \log n \rceil$) we sort the $n$ cyclic substrings of $s$ of length $2^k$.
 After the $\lceil \log n \rceil$-th iteration the substrings of length $2^{\lceil \log n \rceil} \ge n$ will be sorted, so this is equivalent to sorting the cyclic shifts altogether.
 
-In each iteration of the algorithm, in addition to the permutation $p[0 \dots n-1]$, where $p[i]$ is the index of the $i$-th substring (starting at $i$ and with length $2^k$) in the sorted order, we will also maintain an array $c[0 \dots n-1]$, where $c[i]$ corresponds to the **equivalence class** to which the substring belongs.
-Because some of the substrings will be identical, and the algorithm needs to treat them equally.
+After iteration $k$, the permutation $p[0 \dots n-1]$ lists the starting positions of the length-$2^k$ cyclic substrings in sorted order.
+The substring of rank $r$ (counting from $0$) starts at $p[r]$.
+For each starting position $i$, we store the **equivalence class** of its substring in $c[i]$.
+We give identical substrings the same class.
 For convenience the classes will be labeled by numbers started from zero.
 In addition the numbers $c[i]$ will be assigned in such a way that they preserve information about the order:
 if one substring is smaller than the other, then it should also have a smaller class label.
@@ -129,7 +131,17 @@ Let's assume we have already performed the $k-1$-th step and computed the values
 We want to compute the values for the $k$-th step in $O(n)$ time.
 Since we perform this step $O(\log n)$ times, the complete algorithm will have a time complexity of $O(n \log n)$.
 
-To do this, note that the cyclic substrings of length $2^k$ consists of two substrings of length $2^{k-1}$ which we can compare with each other in $O(1)$ using the information from the previous phase - the values of the equivalence classes $c[]$.
+We start with length $1$ and double it at each step by joining two consecutive blocks from the previous step.
+This is why the length at step $k$ is $2^k$.
+
+Take `dabbb$` from the example above.
+At length $2$, the substrings starting at positions $2$ and $3$ are both `bb`.
+At length $4$, they become `bbb$` and `bb$d`, respectively, since the second substring wraps around to the first character.
+The first halves tie, so we compare `b$` with `$d`.
+Since `$` comes before `b`, the length-$2$ classes satisfy $c[5] < c[4]$, placing position $3$ before position $2$.
+
+In general, we compare the classes of the first halves and, if they tie, the classes of the second halves.
+Each half has length $2^{k-1}$, so the previous step gives us these classes in constant time.
 Thus, for two substrings of length $2^k$ starting at position $i$ and $j$, all necessary information to compare them is contained in the pairs $(c[i],~ c[i + 2^{k-1}])$ and $(c[j],~ c[j + 2^{k-1}])$.
 
 $$\dots
