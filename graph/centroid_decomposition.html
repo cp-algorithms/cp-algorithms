@@ -7869,7 +7869,7 @@ Describe the issue of this article in detail.
 
 <!-- Dates of last and first commit -->
 <ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
-Last update: March 14, 2026&emsp;Created: January 10, 2026&emsp;
+Last update: November 18, 2026&emsp;Created: January 10, 2026&emsp;
 <!-- Tags -->
 
   
@@ -7900,7 +7900,7 @@ Last update: March 14, 2026&emsp;Created: January 10, 2026&emsp;
 <summary>Proof</summary>
 <p><em>Existence</em>: Start from any vertex and keep moving to the child with the largest subtree. Stop when no child has more than <span class="arithmatex">$\frac{N}{2}$</span> vertices. At this point, the current vertex <span class="arithmatex">$v$</span> is a centroid because (1) no child's subtree contains more than <span class="arithmatex">$\frac{N}{2}$</span> vertices (by stopping condition) (2) the "parent side" (all vertices except <span class="arithmatex">$v$</span>'s subtree when <span class="arithmatex">$v$</span> was a child) contains at most <span class="arithmatex">$\frac{N}{2}$</span> vertices (otherwise we wouldn't have moved to <span class="arithmatex">$v$</span> from parent).</p>
 <p>It is easy to see that this process always terminates, proving at least one centroid exists.</p>
-<p><em>Uniqueness</em>: Suppose there are two centroids <span class="arithmatex">$u$</span> and <span class="arithmatex">$v$</span>. Consider the path between them. When we remove <span class="arithmatex">$u$</span>, vertex <span class="arithmatex">$v$</span> must be in a component with at most <span class="arithmatex">$\frac{N}{2}$</span> vertices. Similarly, when we remove <span class="arithmatex">$v$</span>, vertex <span class="arithmatex">$u$</span> must be in a component with at most <span class="arithmatex">$\frac{N}{2}$</span> vertices. This is only possible if <span class="arithmatex">$u$</span> and <span class="arithmatex">$v$</span> are adjacent; otherwise, removing either would place the other in a component with more than <span class="arithmatex">$\frac{N}{2}$</span> vertices. This contradicts our initial statement of both centroids being in a component with at most <span class="arithmatex">$\frac{N}{2}$</span> vertices. Furthermore, if two centroids exist, they must split the tree into two components of exactly <span class="arithmatex">$\frac{N}{2}$</span> vertices each, which is only possible when <span class="arithmatex">$N$</span> is even.</p>
+<p><em>Uniqueness</em>: Suppose there are two distinct centroids <span class="arithmatex">$u$</span> and <span class="arithmatex">$v$</span>. Let <span class="arithmatex">$C_u$</span> be the component containing <span class="arithmatex">$v$</span> after removing <span class="arithmatex">$u$</span>, and let <span class="arithmatex">$C_v$</span> be the component containing <span class="arithmatex">$u$</span> after removing <span class="arithmatex">$v$</span>. Both components have at most <span class="arithmatex">$\frac{N}{2}$</span> vertices. Together they cover all vertices of the tree; if <span class="arithmatex">$u$</span> and <span class="arithmatex">$v$</span> were not adjacent, they would overlap on the internal vertices of their path, so their sizes would sum to more than <span class="arithmatex">$N$</span>. Therefore <span class="arithmatex">$u$</span> and <span class="arithmatex">$v$</span> are adjacent, and the two components have exactly <span class="arithmatex">$\frac{N}{2}$</span> vertices each. There can be no third centroid: it would have to be another neighbor of <span class="arithmatex">$u$</span> whose component after removing <span class="arithmatex">$u$</span> also has <span class="arithmatex">$\frac{N}{2}$</span> vertices, but the components contain only <span class="arithmatex">$N-1$</span> vertices in total.</p>
 </details>
 <h2 id="properties-and-definition-of-centroid-decomposition">Properties and Definition of Centroid Decomposition<a class="headerlink" href="#properties-and-definition-of-centroid-decomposition" title="Permanent link">&para;</a></h2>
 <p>"Decomposing" the tree then essentially means recursively finding centroids and breaking the tree into subtrees based on the centroid's components. Such a recursive decomposition of the tree into its components creates a unique set of properties:</p>
@@ -7913,10 +7913,10 @@ Last update: March 14, 2026&emsp;Created: January 10, 2026&emsp;
 <details class="note">
 <summary>Proof</summary>
 <p>Consider any vertex <span class="arithmatex">$v$</span> in the original tree. We track how many times <span class="arithmatex">$v$</span> can be part of a component during the decomposition process.</p>
-<p>At the first level, <span class="arithmatex">$v$</span> is in a component of size <span class="arithmatex">$N$</span>. When we remove the centroid of this component, <span class="arithmatex">$v$</span> ends up in a component of size at most <span class="arithmatex">$\frac{N}{2}$</span> (by the balance property).</p>
-<p>At the second level, <span class="arithmatex">$v$</span> is in a component of size at most <span class="arithmatex">$\frac{N}{2}$</span>. Removing this component's centroid places <span class="arithmatex">$v$</span> in a component of size at most <span class="arithmatex">$\frac{N}{4}$</span>.</p>
+<p>At the first level, <span class="arithmatex">$v$</span> is in a component of size <span class="arithmatex">$N$</span>. When we remove the centroid of this component, either <span class="arithmatex">$v$</span> is removed or it ends up in a component of size at most <span class="arithmatex">$\frac{N}{2}$</span> (by the balance property).</p>
+<p>If <span class="arithmatex">$v$</span> remains, at the second level it is in a component of size at most <span class="arithmatex">$\frac{N}{2}$</span>. Removing this component's centroid either removes <span class="arithmatex">$v$</span> or places it in a component of size at most <span class="arithmatex">$\frac{N}{4}$</span>.</p>
 <p>Continuing this pattern, at the <span class="arithmatex">$k$</span>-th level, <span class="arithmatex">$v$</span> is in a component of size at most <span class="arithmatex">$\frac{N}{2^{k-1}}$</span>.</p>
-<p>The decomposition stops when component sizes reach 1. This happens when <span class="arithmatex">$\frac{N}{2^{k-1}} \leq 1$</span>, which gives us <span class="arithmatex">$k \leq \log_2 N + 1$</span>.</p>
+<p>At every level where <span class="arithmatex">$v$</span> is still present, its component has at least one vertex. Thus <span class="arithmatex">$1 \leq \frac{N}{2^{k-1}}$</span>, which gives us <span class="arithmatex">$k \leq \log_2 N + 1$</span>.</p>
 <p>Therefore, the maximum depth of the centroid decomposition tree is <span class="arithmatex">$O(\log N)$</span>.</p>
 </details>
 <p><strong>Consequence</strong>: Since each vertex participates in at most <span class="arithmatex">$O(\log N)$</span> levels of decomposition, and we process each vertex once at each level, algorithms using centroid decomposition typically have a time complexity factor of <span class="arithmatex">$O(\log N)$</span> multiplied by the work done per vertex per level.</p>
@@ -8067,7 +8067,7 @@ Last update: March 14, 2026&emsp;Created: January 10, 2026&emsp;
 
 <ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
   <span class="contributors-text">Contributors:</span>
-  <ul class="contributors" data-bi-name="contributors"><li><a href="https://github.com/FamALouiz" title="FamALouiz" data-bi-name="contributorprofile" target="_blank">FamALouiz</a> (100.0%)</li></ul>
+  <ul class="contributors" data-bi-name="contributors"><li><a href="https://github.com/FamALouiz" title="FamALouiz" data-bi-name="contributorprofile" target="_blank">FamALouiz</a> (98.27%)</li><li><a href="https://github.com/ntanthedev" title="ntanthedev" data-bi-name="contributorprofile" target="_blank">ntanthedev</a> (1.73%)</li></ul>
 </ul>
                 
               </article>

@@ -7824,7 +7824,7 @@ Describe the issue of this article in detail.
 
 <!-- Dates of last and first commit -->
 <ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
-Last update: July 1, 2024&emsp;Created: April 2, 2018&emsp;
+Last update: November 18, 2026&emsp;Created: April 2, 2018&emsp;
 <!-- Tags -->
 
   
@@ -7892,7 +7892,7 @@ Consequently the formula has the form:</p>
 <h2 id="finding-the-lexicographical-next-balanced-sequence">Finding the lexicographical next balanced sequence<a class="headerlink" href="#finding-the-lexicographical-next-balanced-sequence" title="Permanent link">&para;</a></h2>
 <p>Here we only consider the case with one valid bracket type.</p>
 <p>Given a balanced sequence, we have to find the next (in lexicographical order) balanced sequence.</p>
-<p>It should be obvious, that we have to find the rightmost opening bracket, which we can replace by a closing bracket without violation the condition, that there are more closing brackets than opening brackets up to this position.
+<p>We have to find the rightmost opening bracket that we can replace by a closing bracket while keeping the prefix up to and including that position valid: it must not have more closing brackets than opening brackets. The old suffix will be replaced.
 After replacing this position, we can fill the remaining part of the string with the lexicographically minimal one: i.e. first with as much opening brackets as possible, and then fill up the remaining positions with closing brackets.
 In other words we try to leave a long as possible prefix unchanged, and the suffix gets replaced by the lexicographically minimal one.</p>
 <p>To find this position, we can iterate over the character from right to left, and maintain the balance <span class="arithmatex">$\text{depth}$</span> of open and closing brackets.
@@ -7947,7 +7947,7 @@ We will use the counter <span class="arithmatex">$\text{depth}$</span> which tel
 If the current character <span class="arithmatex">$s[i]$</span> is equal to <span class="arithmatex">$($</span>, then we increment <span class="arithmatex">$\text{depth}$</span>.
 If the current character <span class="arithmatex">$s[i]$</span> is equal to <span class="arithmatex">$)$</span>, then we must add <span class="arithmatex">$d[2n-i-1][\text{depth}+1]$</span> to the answer, taking all possible endings starting with a <span class="arithmatex">$($</span> into account (which are lexicographically smaller sequences), and then decrement <span class="arithmatex">$\text{depth}$</span>.</p>
 <p>New let there be <span class="arithmatex">$k$</span> different bracket types.</p>
-<p>Thus, when we look at the current character <span class="arithmatex">$s[i]$</span> before recomputing <span class="arithmatex">$\text{depth}$</span>, we have to go through all bracket types that are smaller than the current character, and try to place this bracket into the current position (obtaining a new balance <span class="arithmatex">$\text{ndepth} = \text{depth} \pm 1$</span>), and add the number of ways to finish the sequence (length <span class="arithmatex">$2n-i-1$</span>, balance <span class="arithmatex">$ndepth$</span>) to the answer:</p>
+<p>Thus, when we look at the current character <span class="arithmatex">$s[i]$</span> before recomputing <span class="arithmatex">$\text{depth}$</span>, we try each bracket character smaller than <span class="arithmatex">$s[i]$</span> at this position. A closing bracket is valid only if it matches the most recent unmatched opening bracket; maintain a stack to check this and update it with the actual character <span class="arithmatex">$s[i]$</span> after processing the position. For each valid choice, obtain the new balance <span class="arithmatex">$\text{ndepth} = \text{depth} \pm 1$</span> and add the number of ways to finish the sequence (length <span class="arithmatex">$2n-i-1$</span>, balance <span class="arithmatex">$\text{ndepth}$</span>) to the answer. A choice contributes zero if the new balance exceeds the remaining length or their parities differ; otherwise the contribution is:</p>
 <div class="arithmatex">$$d[2n - i - 1][\text{ndepth}] \cdot k^{\frac{2n - i - 1 - ndepth}{2}}$$</div>
 <p>This formula can be derived as follows:
 First we "forget" that there are multiple bracket types, and just take the answer <span class="arithmatex">$d[2n - i - 1][\text{ndepth}]$</span>.
@@ -8059,7 +8059,7 @@ The solution will only differ slightly in that we have to multiply the value <sp
 
 <ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
   <span class="contributors-text">Contributors:</span>
-  <ul class="contributors" data-bi-name="contributors"><li><a href="https://github.com/jakobkogler" title="jakobkogler" data-bi-name="contributorprofile" target="_blank">jakobkogler</a> (88.6%)</li><li><a href="https://github.com/sgtlaugh" title="sgtlaugh" data-bi-name="contributorprofile" target="_blank">sgtlaugh</a> (4.41%)</li><li><a href="https://github.com/alaahmet" title="alaahmet" data-bi-name="contributorprofile" target="_blank">alaahmet</a> (3.68%)</li><li><a href="#" title="Oleksandr Kulkov" data-bi-name="contributorprofile" target="_blank">Oleksandr Kulkov</a> (2.21%)</li><li><a href="https://github.com/unsigned1nt" title="unsigned1nt" data-bi-name="contributorprofile" target="_blank">unsigned1nt</a> (0.37%)</li><li><a href="https://github.com/gnud-gnaoh" title="gnud-gnaoh" data-bi-name="contributorprofile" target="_blank">gnud-gnaoh</a> (0.37%)</li><li><a href="https://github.com/wikku" title="wikku" data-bi-name="contributorprofile" target="_blank">wikku</a> (0.37%)</li></ul>
+  <ul class="contributors" data-bi-name="contributors"><li><a href="https://github.com/jakobkogler" title="jakobkogler" data-bi-name="contributorprofile" target="_blank">jakobkogler</a> (88.24%)</li><li><a href="https://github.com/sgtlaugh" title="sgtlaugh" data-bi-name="contributorprofile" target="_blank">sgtlaugh</a> (4.41%)</li><li><a href="https://github.com/alaahmet" title="alaahmet" data-bi-name="contributorprofile" target="_blank">alaahmet</a> (3.31%)</li><li><a href="#" title="Oleksandr Kulkov" data-bi-name="contributorprofile" target="_blank">Oleksandr Kulkov</a> (2.21%)</li><li><a href="https://github.com/ntanthedev" title="ntanthedev" data-bi-name="contributorprofile" target="_blank">ntanthedev</a> (0.74%)</li><li><a href="https://github.com/unsigned1nt" title="unsigned1nt" data-bi-name="contributorprofile" target="_blank">unsigned1nt</a> (0.37%)</li><li><a href="https://github.com/gnud-gnaoh" title="gnud-gnaoh" data-bi-name="contributorprofile" target="_blank">gnud-gnaoh</a> (0.37%)</li><li><a href="https://github.com/wikku" title="wikku" data-bi-name="contributorprofile" target="_blank">wikku</a> (0.37%)</li></ul>
 </ul>
                 
               </article>

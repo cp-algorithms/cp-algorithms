@@ -7796,7 +7796,7 @@ Describe the issue of this article in detail.
 
 <!-- Dates of last and first commit -->
 <ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
-Last update: September 26, 2025&emsp;Created: October 15, 2017&emsp;
+Last update: November 18, 2026&emsp;Created: October 15, 2017&emsp;
 <!-- Tags -->
 
   
@@ -7820,10 +7820,10 @@ If any element in the array changes, the complete data structure has to be recom
 <p>Any non-negative number can be uniquely represented as a sum of decreasing powers of two.
 This is just a variant of the binary representation of a number.
 E.g. <span class="arithmatex">$13 = (1101)_2 = 8 + 4 + 1$</span>.
-For a number <span class="arithmatex">$x$</span> there can be at most <span class="arithmatex">$\lceil \log_2 x \rceil$</span> summands.</p>
+For a positive number <span class="arithmatex">$x$</span> there can be at most <span class="arithmatex">$\lfloor \log_2 x \rfloor + 1$</span> summands; zero has no summands.</p>
 <p>By the same reasoning any interval can be uniquely represented as a union of intervals with lengths that are decreasing powers of two.
 E.g. <span class="arithmatex">$[2, 14] = [2, 9] \cup [10, 13] \cup [14, 14]$</span>, where the complete interval has length 13, and the individual intervals have the lengths 8, 4 and 1 respectively.
-And also here the union consists of at most <span class="arithmatex">$\lceil \log_2(\text{length of interval}) \rceil$</span> many intervals.</p>
+And also here the union consists of at most <span class="arithmatex">$\lfloor \log_2(\text{length of interval}) \rfloor + 1$</span> intervals.</p>
 <p>The main idea behind Sparse Tables is to precompute all answers for range queries with power of two length.
 Afterwards a different range query can be answered by splitting the range into ranges with power of two lengths, looking up the precomputed answers, and combining them to receive a complete answer.</p>
 <h2 id="precomputation">Precomputation<a class="headerlink" href="#precomputation" title="Permanent link">&para;</a></h2>
@@ -7875,8 +7875,8 @@ Therefore instead of splitting a range into multiple ranges, we can also split t
 E.g. we can split the range <span class="arithmatex">$[1, 6]$</span> into the ranges <span class="arithmatex">$[1, 4]$</span> and <span class="arithmatex">$[3, 6]$</span>.
 The range minimum of <span class="arithmatex">$[1, 6]$</span> is clearly the same as the minimum of the range minimum of <span class="arithmatex">$[1, 4]$</span> and the range minimum of <span class="arithmatex">$[3, 6]$</span>.
 So we can compute the minimum of the range <span class="arithmatex">$[L, R]$</span> with:</p>
-<div class="arithmatex">$$\min(\text{st}[i][L], \text{st}[i][R - 2^i + 1]) \quad \text{ where } i = \log_2(R - L + 1)$$</div>
-<p>This requires that we are able to compute <span class="arithmatex">$\log_2(R - L + 1)$</span> fast.
+<div class="arithmatex">$$\min(\text{st}[i][L], \text{st}[i][R - 2^i + 1]) \quad \text{ where } i = \lfloor \log_2(R - L + 1) \rfloor$$</div>
+<p>This requires that we are able to compute <span class="arithmatex">$\lfloor \log_2(R - L + 1) \rfloor$</span> fast.
 You can accomplish that by precomputing all logarithms:</p>
 <p><div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">lg</span><span class="p">[</span><span class="n">MAXN</span><span class="o">+</span><span class="mi">1</span><span class="p">];</span>
 <span class="n">lg</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
@@ -7943,7 +7943,7 @@ Another one would be the <a href="sqrt-tree.html">Sqrt Tree</a>.</p>
 
 <ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
   <span class="contributors-text">Contributors:</span>
-  <ul class="contributors" data-bi-name="contributors"><li><a href="https://github.com/jakobkogler" title="jakobkogler" data-bi-name="contributorprofile" target="_blank">jakobkogler</a> (55.37%)</li><li><a href="https://github.com/lrvideckis" title="lrvideckis" data-bi-name="contributorprofile" target="_blank">lrvideckis</a> (15.82%)</li><li><a href="https://github.com/madhur4127" title="madhur4127" data-bi-name="contributorprofile" target="_blank">madhur4127</a> (7.34%)</li><li><a href="https://github.com/Morass" title="Morass" data-bi-name="contributorprofile" target="_blank">Morass</a> (7.34%)</li><li><a href="https://github.com/wangwillian0" title="wangwillian0" data-bi-name="contributorprofile" target="_blank">wangwillian0</a> (3.95%)</li><li><a href="#" title="Oleksandr Kulkov" data-bi-name="contributorprofile" target="_blank">Oleksandr Kulkov</a> (2.82%)</li><li><a href="https://github.com/algmyr" title="algmyr" data-bi-name="contributorprofile" target="_blank">algmyr</a> (2.26%)</li><li><a href="https://github.com/vidit-jain" title="vidit-jain" data-bi-name="contributorprofile" target="_blank">vidit-jain</a> (1.69%)</li><li><a href="https://github.com/rohit0235" title="rohit0235" data-bi-name="contributorprofile" target="_blank">rohit0235</a> (0.56%)</li><li><a href="https://github.com/gvnee" title="gvnee" data-bi-name="contributorprofile" target="_blank">gvnee</a> (0.56%)</li><li><a href="https://github.com/SiddharthEEE" title="SiddharthEEE" data-bi-name="contributorprofile" target="_blank">SiddharthEEE</a> (0.56%)</li><li><a href="https://github.com/adamant-pwn" title="adamant-pwn" data-bi-name="contributorprofile" target="_blank">adamant-pwn</a> (0.56%)</li><li><a href="https://github.com/AjayMaheshwari23" title="AjayMaheshwari23" data-bi-name="contributorprofile" target="_blank">AjayMaheshwari23</a> (0.56%)</li><li><a href="https://github.com/wikku" title="wikku" data-bi-name="contributorprofile" target="_blank">wikku</a> (0.56%)</li></ul>
+  <ul class="contributors" data-bi-name="contributors"><li><a href="https://github.com/jakobkogler" title="jakobkogler" data-bi-name="contributorprofile" target="_blank">jakobkogler</a> (53.67%)</li><li><a href="https://github.com/lrvideckis" title="lrvideckis" data-bi-name="contributorprofile" target="_blank">lrvideckis</a> (15.25%)</li><li><a href="https://github.com/madhur4127" title="madhur4127" data-bi-name="contributorprofile" target="_blank">madhur4127</a> (7.34%)</li><li><a href="https://github.com/Morass" title="Morass" data-bi-name="contributorprofile" target="_blank">Morass</a> (7.34%)</li><li><a href="https://github.com/wangwillian0" title="wangwillian0" data-bi-name="contributorprofile" target="_blank">wangwillian0</a> (3.95%)</li><li><a href="#" title="Oleksandr Kulkov" data-bi-name="contributorprofile" target="_blank">Oleksandr Kulkov</a> (2.82%)</li><li><a href="https://github.com/ntanthedev" title="ntanthedev" data-bi-name="contributorprofile" target="_blank">ntanthedev</a> (2.26%)</li><li><a href="https://github.com/algmyr" title="algmyr" data-bi-name="contributorprofile" target="_blank">algmyr</a> (2.26%)</li><li><a href="https://github.com/vidit-jain" title="vidit-jain" data-bi-name="contributorprofile" target="_blank">vidit-jain</a> (1.69%)</li><li><a href="https://github.com/rohit0235" title="rohit0235" data-bi-name="contributorprofile" target="_blank">rohit0235</a> (0.56%)</li><li><a href="https://github.com/gvnee" title="gvnee" data-bi-name="contributorprofile" target="_blank">gvnee</a> (0.56%)</li><li><a href="https://github.com/SiddharthEEE" title="SiddharthEEE" data-bi-name="contributorprofile" target="_blank">SiddharthEEE</a> (0.56%)</li><li><a href="https://github.com/adamant-pwn" title="adamant-pwn" data-bi-name="contributorprofile" target="_blank">adamant-pwn</a> (0.56%)</li><li><a href="https://github.com/AjayMaheshwari23" title="AjayMaheshwari23" data-bi-name="contributorprofile" target="_blank">AjayMaheshwari23</a> (0.56%)</li><li><a href="https://github.com/wikku" title="wikku" data-bi-name="contributorprofile" target="_blank">wikku</a> (0.56%)</li></ul>
 </ul>
                 
               </article>

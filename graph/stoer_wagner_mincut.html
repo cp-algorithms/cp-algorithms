@@ -7785,7 +7785,7 @@ Describe the issue of this article in detail.
 
 <!-- Dates of last and first commit -->
 <ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
-Last update: June 10, 2026&emsp;Created: June 10, 2026&emsp;
+Last update: November 28, 2026&emsp;Created: June 10, 2026&emsp;
 <!-- Tags -->
 
   
@@ -7807,9 +7807,9 @@ Last update: June 10, 2026&emsp;Created: June 10, 2026&emsp;
 
 <h1 id="minimum-cut-stoer-wagner-algorithm">Minimum cut - Stoer-Wagner algorithm<a class="headerlink" href="#minimum-cut-stoer-wagner-algorithm" title="Permanent link">&para;</a></h1>
 <h2 id="problem-statement">Problem statement<a class="headerlink" href="#problem-statement" title="Permanent link">&para;</a></h2>
-<p>Given an undirected weighted graph <span class="arithmatex">$G$</span> with <span class="arithmatex">$n$</span> vertices and <span class="arithmatex">$m$</span> edges. A cut <span class="arithmatex">$C$</span> is a non-empty proper subset of the vertices (effectively, a cut is a partition of the vertices into two non-empty sets: the ones belonging to <span class="arithmatex">$C$</span> and all the others). The weight of a cut is the sum of the weights of the edges crossing the cut, i.e. the edges that have exactly one endpoint in <span class="arithmatex">$C$</span>:</p>
+<p>Given an undirected weighted graph <span class="arithmatex">$G$</span> with <span class="arithmatex">$n$</span> vertices and <span class="arithmatex">$m$</span> edges with nonnegative edge weights. A cut <span class="arithmatex">$C$</span> is a non-empty proper subset of the vertices (effectively, a cut is a partition of the vertices into two non-empty sets: the ones belonging to <span class="arithmatex">$C$</span> and all the others). The weight of a cut is the sum of the weights of the edges crossing the cut, i.e. the edges that have exactly one endpoint in <span class="arithmatex">$C$</span>:</p>
 <div class="arithmatex">$$ w(C) = \sum_{\substack{(v,u) \in E \\ u \in C,\ v \not\in C}} c(v,u), $$</div>
-<p>where <span class="arithmatex">$E$</span> denotes the set of all edges of the graph <span class="arithmatex">$G$</span>, and <span class="arithmatex">$c(v,u)$</span> is the weight of the edge <span class="arithmatex">$(v,u)$</span>.</p>
+<p>where <span class="arithmatex">$E$</span> denotes the set of all edges of the graph <span class="arithmatex">$G$</span>, and <span class="arithmatex">$c(v,u)$</span> is the nonnegative weight of the edge <span class="arithmatex">$(v,u)$</span>.</p>
 <p>The task is to find a <strong>cut of minimum weight</strong>.</p>
 <p>Sometimes this problem is called the "global minimum cut" — in contrast to the problem where a source vertex and a sink vertex are given, and we have to find a minimum cut <span class="arithmatex">$C$</span> containing the sink but not the source. The global minimum cut equals the minimum among the minimum-cost cuts over all possible source-sink pairs.</p>
 <p>Although this problem can be solved with a maximum flow algorithm (by running it <span class="arithmatex">$O(n^2)$</span> times for all possible pairs of source and sink), below we describe a much simpler and faster algorithm, proposed by Mechthild Stoer and Frank Wagner in 1994.</p>
@@ -7824,7 +7824,7 @@ Last update: June 10, 2026&emsp;Created: June 10, 2026&emsp;
 <p>If we do not use any sophisticated data structures, the most critical part is finding the vertex with the largest value of <span class="arithmatex">$w$</span>. If we do this in <span class="arithmatex">$O(n)$</span>, then, given that there are <span class="arithmatex">$n-1$</span> phases with <span class="arithmatex">$n-1$</span> iterations each, the resulting <strong>complexity of the algorithm</strong> is <span class="arithmatex">$O(n^3)$</span>.</p>
 <p>If we use <strong>Fibonacci heaps</strong> for finding the vertex with the largest value of <span class="arithmatex">$w$</span> (which allow increasing the value of a key in <span class="arithmatex">$O(1)$</span> amortized and extracting the maximum in <span class="arithmatex">$O(\log n)$</span> amortized), then all operations related to the set <span class="arithmatex">$A$</span> in one phase are performed in <span class="arithmatex">$O(m + n \log n)$</span>. The resulting complexity of the algorithm in this case is <span class="arithmatex">$O(n m + n^2 \log n)$</span>.</p>
 <h2 id="proof-of-the-stoer-wagner-theorem">Proof of the Stoer-Wagner theorem<a class="headerlink" href="#proof-of-the-stoer-wagner-theorem" title="Permanent link">&para;</a></h2>
-<p>Let us recall the statement of this theorem. If we add all the vertices to the set <span class="arithmatex">$A$</span> one by one, every time adding the vertex most strongly connected to this set, then denote the second-to-last added vertex by <span class="arithmatex">$s$</span> and the last one by <span class="arithmatex">$t$</span>. Then the minimum <span class="arithmatex">$s$</span>-<span class="arithmatex">$t$</span> cut consists of a single vertex — <span class="arithmatex">$t$</span>.</p>
+<p>Let us recall the statement of this theorem. In an undirected graph with nonnegative edge weights, if we add all the vertices to the set <span class="arithmatex">$A$</span> one by one, every time adding the vertex most strongly connected to this set, then denote the second-to-last added vertex by <span class="arithmatex">$s$</span> and the last one by <span class="arithmatex">$t$</span>. Then the minimum <span class="arithmatex">$s$</span>-<span class="arithmatex">$t$</span> cut consists of a single vertex — <span class="arithmatex">$t$</span>.</p>
 <p>To prove it, consider an arbitrary <span class="arithmatex">$s$</span>-<span class="arithmatex">$t$</span> cut <span class="arithmatex">$C$</span> and show that its weight cannot be less than the weight of the cut consisting of the single vertex <span class="arithmatex">$t$</span>:</p>
 <div class="arithmatex">$$ w(\{t\}) \le w(C). $$</div>
 <p>To do this, we prove the following fact. Let <span class="arithmatex">$A_v$</span> be the state of the set <span class="arithmatex">$A$</span> immediately before adding the vertex <span class="arithmatex">$v$</span>. Let <span class="arithmatex">$C_v$</span> be the cut of the set <span class="arithmatex">$A_v \cup \{v\}$</span> induced by the cut <span class="arithmatex">$C$</span> (simply put, <span class="arithmatex">$C_v$</span> equals the intersection of these two sets of vertices). Further, a vertex <span class="arithmatex">$v$</span> is called active (with respect to the cut <span class="arithmatex">$C$</span>) if the vertex <span class="arithmatex">$v$</span> and the previously added vertex belong to different parts of the cut <span class="arithmatex">$C$</span>. Then, we claim, for any active vertex <span class="arithmatex">$v$</span> the following inequality holds:</p>
@@ -7842,7 +7842,7 @@ Last update: June 10, 2026&emsp;Created: June 10, 2026&emsp;
 <div class="arithmatex">$$ w(u,A_v) \le w(C_v), $$</div>
 <p>from which we have:</p>
 <div class="arithmatex">$$ w(u,A_u) \le w(C_v) + w(u,A_u \setminus A_v). $$</div>
-<p>Now note that the vertex <span class="arithmatex">$u$</span> and all vertices of <span class="arithmatex">$A_u \setminus A_v$</span> are in different parts of the cut <span class="arithmatex">$C$</span>, so the quantity <span class="arithmatex">$w(u,A_u \setminus A_v)$</span> denotes the sum of the weights of the edges that are counted in <span class="arithmatex">$w(C_u)$</span> but were not yet counted in <span class="arithmatex">$w(C_v)$</span>, from which we get:</p>
+<p>Now note that the vertex <span class="arithmatex">$u$</span> and all vertices of <span class="arithmatex">$A_u \setminus A_v$</span> are in different parts of the cut <span class="arithmatex">$C$</span>, so the quantity <span class="arithmatex">$w(u,A_u \setminus A_v)$</span> denotes the sum of the weights of the edges that are counted in <span class="arithmatex">$w(C_u)$</span> but were not yet counted in <span class="arithmatex">$w(C_v)$</span>. Since all edge weights are nonnegative, any remaining edges crossing <span class="arithmatex">$C_u$</span> also contribute nonnegative weight, from which we get:</p>
 <div class="arithmatex">$$ w(u,A_u) \le w(C_v) + w(u,A_u \setminus A_v) \le w(C_u), $$</div>
 <p>as required.</p>
 <p>We have proven the relation <span class="arithmatex">$w(v,A_v) \le w(C_v)$</span>, and, as mentioned above, the whole theorem follows from it.</p>
@@ -7899,7 +7899,7 @@ Last update: June 10, 2026&emsp;Created: June 10, 2026&emsp;
 
 <ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
   <span class="contributors-text">Contributors:</span>
-  <ul class="contributors" data-bi-name="contributors"><li><a href="https://github.com/adamant-pwn" title="adamant-pwn" data-bi-name="contributorprofile" target="_blank">adamant-pwn</a> (100.0%)</li></ul>
+  <ul class="contributors" data-bi-name="contributors"><li><a href="https://github.com/adamant-pwn" title="adamant-pwn" data-bi-name="contributorprofile" target="_blank">adamant-pwn</a> (97.22%)</li><li><a href="https://github.com/dhruvparsewar" title="dhruvparsewar" data-bi-name="contributorprofile" target="_blank">dhruvparsewar</a> (2.78%)</li></ul>
 </ul>
                 
               </article>
