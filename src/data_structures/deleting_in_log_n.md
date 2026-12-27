@@ -29,7 +29,21 @@ See some problems below.
 ## Implementation
 
 This implementation is for the [dynamic connectivity](https://en.wikipedia.org/wiki/Dynamic_connectivity) problem.
-It can add edges, remove edges and count the number of connected components.
+For a graph with $V$ vertices numbered from $0$ to $V-1$ and $Q > 0$ time steps, we build a `QueryTree(Q, V)`.
+Its `solve()` method returns the number of connected components at each step.
+Use `add_query(query(u, v), l, r)` for each interval when edge $(u, v)$ is active, including both endpoints ($0 \leq l \leq r < Q$).
+
+For example, take $V = 3$ and $Q = 2$.
+Let edge $(0, 1)$ be active at both times and edges $(1, 2)$ and $(0, 2)$ only at time $0$.
+At the root of the segment tree we merge vertices $0$ and $1$.
+In the left child, the first edge connects vertex $2$ and the second closes a cycle.
+We undo just one merge before visiting the right child, where vertex $2$ is isolated again.
+The component counts are $1$ and $2$.
+
+When we enter a node, we save the size of the [DSU](disjoint_set_union.md) stack `op` as a checkpoint.
+Only successful merges push a record.
+On leaving the node, we roll back to the saved size, preserving all merges made by its ancestors.
+We use union by rank without path compression so that `find_set` takes $O(\log V)$ time and makes no changes to undo.
 
 ```{.cpp file=dynamic-conn}
 struct dsu_save {
@@ -92,7 +106,6 @@ struct dsu_with_rollbacks {
 
 struct query {
     int v, u;
-    bool united;
     query(int _v, int _u) : v(_v), u(_u) {
     }
 };
@@ -104,8 +117,8 @@ struct QueryTree {
 
     QueryTree() {}
 
-    QueryTree(int _T, int n) : T(_T) {
-        dsu = dsu_with_rollbacks(n);
+    QueryTree(int Q, int V) : T(Q) {
+        dsu = dsu_with_rollbacks(V);
         t.resize(4 * T + 4);
     }
 
@@ -126,9 +139,9 @@ struct QueryTree {
     }
 
     void dfs(int v, int l, int r, vector<int>& ans) {
-        for (query& q : t[v]) {
-            q.united = dsu.unite(q.v, q.u);
-        }
+        auto checkpoint = dsu.op.size();
+        for (const query& q : t[v])
+            dsu.unite(q.v, q.u);
         if (l == r)
             ans[l] = dsu.comps;
         else {
@@ -136,10 +149,8 @@ struct QueryTree {
             dfs(2 * v, l, mid, ans);
             dfs(2 * v + 1, mid + 1, r, ans);
         }
-        for (query q : t[v]) {
-            if (q.united)
-                dsu.rollback();
-        }
+        while (dsu.op.size() > checkpoint)
+            dsu.rollback();
     }
 
     vector<int> solve() {

@@ -16,6 +16,15 @@ int main(){
 	assert(ans[6] == 1);
 	assert(ans[8] == 1);
 	assert(ans[10] == 2);
+
+	QueryTree triangle(2, 3);
+	triangle.add_query(query(0, 1), 0, 1);
+	triangle.add_query(query(1, 2), 0, 0);
+	triangle.add_query(query(0, 2), 0, 0);
+	const vector<int> expected = {1, 2};
+	assert(triangle.solve() == expected);
+	assert(triangle.dsu.op.empty());
+	assert(triangle.dsu.comps == 3);
 	return 0;
 }
 
