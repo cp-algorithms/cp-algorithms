@@ -183,7 +183,7 @@ for (each item) {
 }
 ```
 
-## Practise Problems
+## Practice Problems
 
 - [Atcoder: Knapsack-1](https://atcoder.jp/contests/dp/tasks/dp_d)
 - [Atcoder: Knapsack-2](https://atcoder.jp/contests/dp/tasks/dp_e)
