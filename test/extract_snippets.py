@@ -10,7 +10,7 @@ def write_snippet(name, lines):
 
 def iter_snippets(filepath):
     snippet_start = re.compile(r"^\s*```\{.cpp\s+file=(\S+)\}$")
-    snippet_end = re.compile(r"^```$")
+    snippet_end = re.compile(r"^\s*```$")
 
     with open(filepath) as f:
         in_snippet = False;
