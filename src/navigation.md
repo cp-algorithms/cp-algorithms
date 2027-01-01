@@ -97,6 +97,7 @@ search:
         - [Finding Power of Factorial Divisor](algebra/factorial-divisors.md)
         - [Binomial Coefficients](combinatorics/binomial-coefficients.md)
         - [Catalan Numbers](combinatorics/catalan-numbers.md)
+        - [Probability and expected value](combinatorics/expected-value.md)
     - Techniques
         - [The Inclusion-Exclusion Principle](combinatorics/inclusion-exclusion.md)
         - [Burnside's lemma / Pólya enumeration theorem](combinatorics/burnside.md)
